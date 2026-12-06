@@ -1,5 +1,5 @@
 <!--
-  PurrClime · Steckbrief (Fellfarbe, Felllänge, Rasse, Alter, Geschlecht, Zielgewicht) + reaktive SVG-Katze, Gewichtshistorie, Impfung & Wurmkur, Arzttermine & Kosten (inkl. PDF), Schmerzgesicht (FGS), Symptom-Check, Backup/Restore & Katzenwissen
+  PurrClime · Steckbrief, reaktive SVG-Katze, Gewichtshistorie, Impfung & Wurmkur, Arzttermine & Kosten (inkl. PDF), Schmerzgesicht (FGS), Symptom-Check, Katzenversicherung (Upload + Deckungs-Check), auf-/zuklappbare Bereiche, Backup/Restore & Katzenwissen
   Teil der Suite von Rocco Campagna (wie Meppy-App & WoofClime).
   Copyright (c) 2026 Rocco Campagna. Alle Rechte vorbehalten.
 -->
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PurrClime" />
-  <title>PurrClime · Steckbrief, Befinden, Gewicht, Termine, Kosten &amp; Schmerzgesicht</title>
+  <title>PurrClime · Steckbrief, Befinden, Gewicht, Termine, Kosten, Versicherung &amp; Schmerzgesicht</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
@@ -67,7 +67,7 @@
       max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .header {
@@ -188,12 +188,18 @@
       flex: 1;
     }
 
-    .backup-bar {
+    .fold-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 7px;
       padding-top: 4px;
       border-top: 1px solid rgba(44, 64, 55, 0.65);
+    }
+
+    .backup-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
     }
 
     .backup-btn {
@@ -438,21 +444,59 @@
       margin-top: 1px;
     }
 
-    .info-card {
+    /* Auf- & zuklappbare Karten (<details>) */
+    details.info-card {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      overflow: hidden;
     }
 
-    .info-head {
+    details.info-card > summary.info-head {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      user-select: none;
+    }
+
+    details.info-card > summary.info-head::-webkit-details-marker {
+      display: none;
+    }
+
+    details.info-card > summary.info-head:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .chevron {
+      font-size: 0.74rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    details.info-card[open] > summary.info-head .chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .details-body {
+      padding: 0 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border-top: 1px solid rgba(44, 64, 55, 0.45);
+      padding-top: 10px;
     }
 
     .info-title {
@@ -495,7 +539,7 @@
       line-height: 1.42;
     }
 
-    /* Steckbrief (Fellfarbe, Felllänge, Rasse, Alter, Geschlecht, Zielgewicht) */
+    /* Steckbrief */
     .profile-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -543,7 +587,85 @@
       display: inline-block;
     }
 
-    /* Schmerzgesicht (Feline Grimace Scale) */
+    /* Katzenversicherung & Deckungs-Check */
+    .ins-box {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ins-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .ins-query-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .ins-query-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ins-verdict {
+      border-radius: 12px;
+      padding: 10px 11px;
+      border: 1px solid #2c4037;
+      background: #101915;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ins-verdict.verdict-yes {
+      border-color: rgba(56, 183, 100, 0.65);
+      background: rgba(56, 183, 100, 0.12);
+    }
+
+    .ins-verdict.verdict-no {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .ins-verdict.verdict-maybe {
+      border-color: rgba(234, 179, 8, 0.65);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .ins-verdict-head {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .ins-coverage-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .ins-tag {
+      font-size: 0.71rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #17231e;
+      border: 1px solid #2c4037;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .ins-tag:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Schmerzgesicht */
     .fgs-grid {
       display: flex;
       flex-direction: column;
@@ -1096,7 +1218,7 @@
 </head>
 <body class="level-low">
   <main class="app">
-    <!-- Kopf & Katzenauswahl + Backup/Restore -->
+    <!-- Kopf & Katzenauswahl + Auf-/Zuklappen + Backup/Restore -->
     <section class="header">
       <div class="location-row">
         <div>
@@ -1104,7 +1226,7 @@
             🐱 <span id="active-cat-title">Katze</span>
             <span class="suite-tag">PurrClime · by Rocco</span>
           </div>
-          <div class="cat-subtitle" id="active-cat-subtitle">Getigert · Kurzhaar · EKH</div>
+          <div class="cat-subtitle" id="active-cat-subtitle">Braun-Getigert · Kurzhaar · EKH</div>
           <div class="timestamp">
             <span id="timestamp">Lade Tageszeit…</span>
             <span id="place-clock"> · Ortszeit: --:--:-- Uhr</span>
@@ -1126,8 +1248,13 @@
         <button type="submit">+ Katze</button>
       </form>
 
+      <div class="fold-controls">
+        <button type="button" class="backup-btn" id="expand-all-btn">▾ Alle aufklappen</button>
+        <button type="button" class="backup-btn" id="collapse-all-btn">▸ Alle zuklappen</button>
+      </div>
+
       <div class="backup-bar">
-        <button type="button" class="backup-btn" id="export-backup-btn" title="Alle Katzen, Steckbriefe, Termine, Rechnungen & Gewichte als JSON sichern">⬇️ Backup (JSON)</button>
+        <button type="button" class="backup-btn" id="export-backup-btn" title="Alle Katzen, Steckbriefe, Versicherungen, Termine, Rechnungen & Gewichte als JSON sichern">⬇️ Backup (JSON)</button>
         <button type="button" class="backup-btn" id="import-backup-btn" title="JSON-Backup wiederherstellen oder zusammenführen">⬆️ Import (JSON)</button>
         <input type="file" id="import-backup-file" accept="application/json,.json" hidden />
       </div>
@@ -1174,7 +1301,6 @@
           <rect x="252" y="172" width="6" height="10" fill="#3a281d" />
 
           <g id="tabby-cat">
-            <!-- Plüsch-Halblanghaar / Langhaar-Ruff & Buschschwanz (sichtbar bei medium/long) -->
             <g id="cat-fluff-layer" style="display:none;">
               <path d="M185 157 C154 157, 146 135, 159 120 C166 112, 178 117, 174 128 C169 139, 177 146, 191 148 Z" fill="#9c6b43" opacity="0.55" />
               <path d="M202 124 C196 134, 198 148, 207 155 C215 160, 232 160, 240 153 C247 145, 247 132, 241 123 Z" fill="#9c6b43" opacity="0.45" />
@@ -1246,7 +1372,7 @@
           <span class="badge"><span class="dot"></span> <span id="wellbeing-badge">Befinden: Ausgeglichen</span></span>
         </div>
         <div class="status-headline" id="wellbeing-headline">Ruhige Stimmung &amp; stabiles Bild</div>
-        <div class="status-reason" id="wellbeing-reason">Wähle unten Symptome oder das Schmerzgesicht aus, um Befinden und Dringlichkeit zu prüfen.</div>
+        <div class="status-reason" id="wellbeing-reason">Klappe einen Bereich auf oder wähle Symptome aus, um Befinden und Dringlichkeit zu prüfen.</div>
 
         <div class="stats-strip">
           <div class="stat-pill">
@@ -1260,367 +1386,364 @@
             <div class="stat-pill-sub" id="hero-fgs-label">Normal</div>
           </div>
           <div class="stat-pill">
-            <div class="stat-pill-label">Offene Kosten</div>
-            <div class="stat-pill-val" id="hero-open-cost">0,00 €</div>
-            <div class="stat-pill-sub" id="hero-next-appt">Kein Termin</div>
+            <div class="stat-pill-label">Versicherung</div>
+            <div class="stat-pill-val" id="hero-ins-status">Keine</div>
+            <div class="stat-pill-sub" id="hero-ins-sub">Police hinterlegen</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Steckbrief (Fellfarbe, Felllänge, Rasse, Alter, Geschlecht, Zielgewicht) -->
-    <section class="info-card" id="profile-section">
-      <div class="info-head">
-        <span class="info-title">🧬 Steckbrief (Farbe, Felllänge, Rasse)</span>
+    <!-- 1. Steckbrief (Fellfarbe, Felllänge, Rasse, Alter, Geschlecht, Zielgewicht) -->
+    <details class="info-card" id="profile-section" open>
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🧬 Steckbrief (Farbe, Felllänge, Rasse)</span></span>
         <span class="info-badge" id="profile-age-badge">Alter: --</span>
+      </summary>
+      <div class="details-body">
+        <div class="profile-summary-pills" id="profile-summary-pills"></div>
+
+        <form class="profile-grid" id="profile-form">
+          <div class="profile-field">
+            <span class="profile-label">Fellfarbe &amp; Zeichnung</span>
+            <select id="prof-coat" aria-label="Fellfarbe">
+              <option value="tabby_brown">Braun-Getigert</option>
+              <option value="tabby_grey">Grau-Getigert</option>
+              <option value="black">Schwarz</option>
+              <option value="white">Weiß</option>
+              <option value="grey_blue">Grau / Blau</option>
+              <option value="orange_red">Rot / Orange</option>
+              <option value="calico_tortie">Glückskatze / Schildpatt</option>
+              <option value="bicolor_tuxedo">Schwarz-Weiß / Bicolor</option>
+            </select>
+          </div>
+
+          <div class="profile-field">
+            <span class="profile-label">Felllänge</span>
+            <select id="prof-fur-length" aria-label="Felllänge">
+              <option value="short">Kurzhaar</option>
+              <option value="medium">Halblanghaar (z. B. Highlander)</option>
+              <option value="long">Langhaar</option>
+            </select>
+          </div>
+
+          <div class="profile-field">
+            <span class="profile-label">Rasse / Typ</span>
+            <input type="text" class="field-input" id="prof-breed" placeholder="z. B. EKH, Highlander, BKH…" />
+          </div>
+
+          <div class="profile-field">
+            <span class="profile-label">Geschlecht</span>
+            <select id="prof-sex" aria-label="Geschlecht">
+              <option value="Kater (kastriert)">Kater (kastriert)</option>
+              <option value="Kätzin (kastriert)">Kätzin (kastriert)</option>
+              <option value="Kater">Kater</option>
+              <option value="Kätzin">Kätzin</option>
+            </select>
+          </div>
+
+          <div class="profile-field">
+            <span class="profile-label">Geburtsjahr (z. B. 2024)</span>
+            <input type="number" min="1995" max="2026" class="field-input" id="prof-birth-year" placeholder="JJJJ" />
+          </div>
+
+          <div class="profile-field">
+            <span class="profile-label">Zielgewicht (kg, optional)</span>
+            <input type="number" step="0.05" min="0.5" max="20" class="field-input" id="prof-target-kg" placeholder="z. B. 4.20" />
+          </div>
+
+          <div class="profile-field span-2">
+            <button type="submit">Steckbrief speichern</button>
+          </div>
+        </form>
       </div>
+    </details>
 
-      <div class="profile-summary-pills" id="profile-summary-pills"></div>
-
-      <form class="profile-grid" id="profile-form">
-        <div class="profile-field">
-          <span class="profile-label">Fellfarbe &amp; Zeichnung</span>
-          <select id="prof-coat" aria-label="Fellfarbe">
-            <option value="tabby_brown">Braun-Getigert</option>
-            <option value="tabby_grey">Grau-Getigert</option>
-            <option value="black">Schwarz</option>
-            <option value="white">Weiß</option>
-            <option value="grey_blue">Grau / Blau</option>
-            <option value="orange_red">Rot / Orange</option>
-            <option value="calico_tortie">Glückskatze / Schildpatt</option>
-            <option value="bicolor_tuxedo">Schwarz-Weiß / Bicolor</option>
-          </select>
+    <!-- 2. Katzenversicherung (Police-Upload + Ja/Nein Deckungs-Check) -->
+    <details class="info-card" id="insurance-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🛡️ Katzenversicherung &amp; Deckungs-Check</span></span>
+        <span class="info-badge" id="ins-badge">Nicht hinterlegt</span>
+      </summary>
+      <div class="details-body">
+        <div class="ins-box">
+          <div class="info-note"><strong>1. Police hochladen &amp; Tarifdaten speichern</strong> (PDF oder Bild, lokal im Browser gespeichert):</div>
+          <form class="profile-grid" id="ins-form">
+            <div class="profile-field">
+              <span class="profile-label">Versicherer</span>
+              <input type="text" class="field-input" id="ins-provider" placeholder="z. B. Barmenia, Uelzener, HanseMerkur…" />
+            </div>
+            <div class="profile-field">
+              <span class="profile-label">Tarif / Paket</span>
+              <input type="text" class="field-input" id="ins-tariff" placeholder="z. B. Top / OP + Kranken" />
+            </div>
+            <div class="profile-field">
+              <span class="profile-label">Wartezeit (Tage)</span>
+              <input type="number" min="0" max="365" class="field-input" id="ins-waiting-days" placeholder="z. B. 30" />
+            </div>
+            <div class="profile-field">
+              <span class="profile-label">Jahreslimit (€, optional)</span>
+              <input type="number" min="0" step="50" class="field-input" id="ins-yearly-limit" placeholder="z. B. 1500 oder unbegrenzt" />
+            </div>
+            <div class="profile-field span-2">
+              <span class="profile-label">Versicherungsschein / Police (PDF, JPG, PNG)</span>
+              <input type="file" class="field-input" id="ins-doc-file" accept="application/pdf,image/*,.pdf" />
+            </div>
+            <div class="profile-field span-2">
+              <span class="profile-label">Versicherte Leistungen &amp; Ausschlüsse (Stichworte / Tarifnotizen)</span>
+              <input type="text" class="field-input" id="ins-notes" placeholder="z. B. Versichert: OP, Zahnstein, Röntgen, Blutbild, Impfung · Ausgeschlossen: Vorerkrankung, Kastration, Wurmkur" />
+            </div>
+            <div class="profile-field span-2" style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button type="submit" style="flex:1;">Versicherung speichern</button>
+              <button type="button" id="ins-open-doc-btn" style="display:none;">📄 Police öffnen</button>
+              <button type="button" id="ins-clear-btn" style="display:none;">Löschen</button>
+            </div>
+          </form>
+          <div class="info-note" id="ins-doc-status">Keine Police hochgeladen.</div>
         </div>
 
-        <div class="profile-field">
-          <span class="profile-label">Felllänge</span>
-          <select id="prof-fur-length" aria-label="Felllänge">
-            <option value="short">Kurzhaar</option>
-            <option value="medium">Halblanghaar (z. B. Highlander)</option>
-            <option value="long">Langhaar</option>
-          </select>
-        </div>
+        <div class="ins-box">
+          <div class="info-note"><strong>2. Direkt prüfen: Ist das versichert? (Ja / Nein)</strong></div>
+          <form class="ins-query-row" id="ins-query-form">
+            <input type="text" class="field-input" id="ins-query-input" placeholder="z. B. Zahnstein, OP, Blutbild, Impfung, Kastration, Wurmkur…" />
+            <button type="submit">Prüfen</button>
+          </form>
 
-        <div class="profile-field">
-          <span class="profile-label">Rasse / Typ</span>
-          <input type="text" class="field-input" id="prof-breed" placeholder="z. B. EKH, Highlander, BKH…" />
-        </div>
+          <div class="ins-coverage-tags" id="ins-quick-tags">
+            <span class="ins-tag" data-q="OP / Operation">OP / Operation</span>
+            <span class="ins-tag" data-q="Zahnstein / Dentalröntgen">Zahnstein</span>
+            <span class="ins-tag" data-q="Blutbild & Labor">Blutbild</span>
+            <span class="ins-tag" data-q="Impfung & Vorsorge">Impfung</span>
+            <span class="ins-tag" data-q="Wurmkur & Zeckenmittel">Wurmkur</span>
+            <span class="ins-tag" data-q="Kastration">Kastration</span>
+            <span class="ins-tag" data-q="Vorerkrankung">Vorerkrankung</span>
+          </div>
 
-        <div class="profile-field">
-          <span class="profile-label">Geschlecht</span>
-          <select id="prof-sex" aria-label="Geschlecht">
-            <option value="Kater (kastriert)">Kater (kastriert)</option>
-            <option value="Kätzin (kastriert)">Kätzin (kastriert)</option>
-            <option value="Kater">Kater</option>
-            <option value="Kätzin">Kätzin</option>
-          </select>
+          <div class="ins-verdict" id="ins-verdict-box">
+            <div class="ins-verdict-head" id="ins-verdict-title">Noch keine Anfrage gestellt</div>
+            <div class="info-note" id="ins-verdict-text">Gib eine Behandlung, Untersuchung oder Leistung ein oder tippe einen Tag an.</div>
+          </div>
         </div>
+      </div>
+    </details>
 
-        <div class="profile-field">
-          <span class="profile-label">Geburtsjahr (z. B. 2024)</span>
-          <input type="number" min="1995" max="2026" class="field-input" id="prof-birth-year" placeholder="JJJJ" />
-        </div>
-
-        <div class="profile-field">
-          <span class="profile-label">Zielgewicht (kg, optional)</span>
-          <input type="number" step="0.05" min="0.5" max="20" class="field-input" id="prof-target-kg" placeholder="z. B. 4.20" />
-        </div>
-
-        <div class="profile-field span-2">
-          <button type="submit">Steckbrief speichern</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Schmerzgesicht-Check (Feline Grimace Scale) -->
-    <section class="info-card" id="fgs-section">
-      <div class="info-head">
-        <span class="info-title">😿 Schmerzgesicht-Check (FGS)</span>
+    <!-- 3. Schmerzgesicht-Check (Feline Grimace Scale) -->
+    <details class="info-card" id="fgs-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">😿 Schmerzgesicht-Check (FGS)</span></span>
         <span class="info-badge state-low" id="fgs-badge">0/10 · Normal</span>
+      </summary>
+      <div class="details-body">
+        <div class="info-note" id="fgs-summary-note">Gesichtszüge in Ruhe (ohne akuten Spielreiz oder Streicheln) bewerten:</div>
+
+        <div class="fgs-grid" id="fgs-grid"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <span class="info-note" id="fgs-threshold-hint">Ab ca. 4/10 Punkten besteht Verdacht auf Schmerzen.</span>
+          <button type="button" id="reset-fgs-btn" style="padding: 4px 9px; font-size: 0.74rem;">Auf Normal (0)</button>
+        </div>
+
+        <div class="fgs-guide-box">
+          <div><strong>Normales Gesicht:</strong> Ohren nach vorn/leicht seitlich, Augen entspannt offen oder sanft blinzelnd, Schnauze weich, Schnurrhaare locker geschwungen, Kopf auf Schulterhöhe.</div>
+          <div><strong>Wann hat sie Schmerzen?</strong> Wenn Ohren nach außen/flach gedreht sind, Augen zusammengekniffen werden, die Schnauze verkrampft wirkt, Schnurrhaare steif/gebündelt stehen oder der Kopf tief gesenkt bleibt – besonders in Kombination mit Rückzug, Futterverweigerung oder veränderter Klogang-/Bewegungsroutine.</div>
+        </div>
       </div>
-      <div class="info-note" id="fgs-summary-note">Gesichtszüge in Ruhe (ohne akuten Spielreiz oder Streicheln) bewerten:</div>
+    </details>
 
-      <div class="fgs-grid" id="fgs-grid"></div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-        <span class="info-note" id="fgs-threshold-hint">Ab ca. 4/10 Punkten besteht Verdacht auf Schmerzen.</span>
-        <button type="button" id="reset-fgs-btn" style="padding: 4px 9px; font-size: 0.74rem;">Auf Normal (0)</button>
-      </div>
-
-      <div class="fgs-guide-box">
-        <div><strong>Normales Gesicht:</strong> Ohren nach vorn/leicht seitlich, Augen entspannt offen oder sanft blinzelnd, Schnauze weich, Schnurrhaare locker geschwungen, Kopf auf Schulterhöhe.</div>
-        <div><strong>Wann hat sie Schmerzen?</strong> Wenn Ohren nach außen/flach gedreht sind, Augen zusammengekniffen werden, die Schnauze verkrampft wirkt, Schnurrhaare steif/gebündelt stehen oder der Kopf tief gesenkt bleibt – besonders in Kombination mit Rückzug, Futterverweigerung oder veränderter Klogang-/Bewegungsroutine.</div>
-      </div>
-    </section>
-
-    <!-- Tierarzttermin-Planer & Kostenrechnung + PDF -->
-    <section class="info-card">
-      <div class="info-head">
-        <span class="info-title">📅 Tierarzttermin-Planer &amp; Kosten</span>
+    <!-- 4. Tierarzttermin-Planer & Kostenrechnung + PDF -->
+    <details class="info-card" id="appointments-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">📅 Tierarzttermin-Planer &amp; Kosten</span></span>
         <span class="info-badge" id="appt-count-badge">0 Einträge</span>
+      </summary>
+      <div class="details-body">
+        <form class="appt-form" id="appt-form">
+          <input type="date" class="field-input" id="appt-date" aria-label="Termin-Datum" required />
+          <input type="time" class="field-input" id="appt-time" aria-label="Termin-Uhrzeit" />
+          <input type="text" class="field-input span-2" id="appt-reason" placeholder="Grund / Leistung (z. B. Impfung, Check-up, Blutbild, Praxis…)" required />
+          <input type="number" step="0.01" min="0" class="field-input" id="appt-cost" placeholder="Betrag in € (z. B. 68.50)" />
+          <select id="appt-paid" aria-label="Bezahlstatus">
+            <option value="0">Offen</option>
+            <option value="1">Bezahlt</option>
+          </select>
+          <div class="pdf-upload-box">
+            <span class="pdf-upload-label">📄 PDF-Rechnung oder Befund anhängen (optional, .pdf)</span>
+            <input type="file" class="field-input" id="appt-pdf" accept="application/pdf,.pdf" aria-label="PDF-Rechnung hochladen" />
+          </div>
+          <div class="appt-form-actions">
+            <input type="text" class="field-input" id="appt-clinic" placeholder="Praxis / Notiz (optional)" />
+            <button type="submit">+ Termin</button>
+          </div>
+        </form>
+
+        <div class="appt-summary-bar">
+          <div class="appt-sum-box">
+            <div class="appt-sum-label">Gesamtkosten</div>
+            <div class="appt-sum-val" id="appt-total-sum">0,00 €</div>
+          </div>
+          <div class="appt-sum-box">
+            <div class="appt-sum-label">Noch offen</div>
+            <div class="appt-sum-val" id="appt-open-sum" style="color: #fde047;">0,00 €</div>
+          </div>
+        </div>
+
+        <div class="appt-list" id="appt-list"></div>
       </div>
+    </details>
 
-      <form class="appt-form" id="appt-form">
-        <input type="date" class="field-input" id="appt-date" aria-label="Termin-Datum" required />
-        <input type="time" class="field-input" id="appt-time" aria-label="Termin-Uhrzeit" />
-        <input type="text" class="field-input span-2" id="appt-reason" placeholder="Grund / Leistung (z. B. Impfung, Check-up, Blutbild, Praxis…)" required />
-        <input type="number" step="0.01" min="0" class="field-input" id="appt-cost" placeholder="Betrag in € (z. B. 68.50)" />
-        <select id="appt-paid" aria-label="Bezahlstatus">
-          <option value="0">Offen</option>
-          <option value="1">Bezahlt</option>
-        </select>
-        <div class="pdf-upload-box">
-          <span class="pdf-upload-label">📄 PDF-Rechnung oder Befund anhängen (optional, .pdf)</span>
-          <input type="file" class="field-input" id="appt-pdf" accept="application/pdf,.pdf" aria-label="PDF-Rechnung hochladen" />
-        </div>
-        <div class="appt-form-actions">
-          <input type="text" class="field-input" id="appt-clinic" placeholder="Praxis / Notiz (optional)" />
-          <button type="submit">+ Termin</button>
-        </div>
-      </form>
-
-      <div class="appt-summary-bar">
-        <div class="appt-sum-box">
-          <div class="appt-sum-label">Gesamtkosten</div>
-          <div class="appt-sum-val" id="appt-total-sum">0,00 €</div>
-        </div>
-        <div class="appt-sum-box">
-          <div class="appt-sum-label">Noch offen</div>
-          <div class="appt-sum-val" id="appt-open-sum" style="color: #fde047;">0,00 €</div>
-        </div>
-      </div>
-
-      <div class="appt-list" id="appt-list"></div>
-    </section>
-
-    <!-- Impfung & Wurmkur (Letzter Termin + Erinnerung) -->
-    <section class="info-card">
-      <div class="info-head">
-        <span class="info-title">💉 Impfung &amp; Wurmkur (Erinnerung)</span>
+    <!-- 5. Impfung & Wurmkur -->
+    <details class="info-card" id="care-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">💉 Impfung &amp; Wurmkur (Erinnerung)</span></span>
         <span class="info-badge" id="care-summary-badge">Aktuell</span>
-      </div>
-
-      <div class="care-grid">
-        <div class="care-box" id="vax-box">
-          <div class="care-top">
-            <span class="care-title">Impfung</span>
-            <span class="info-badge" id="vax-status-badge">--</span>
+      </summary>
+      <div class="details-body">
+        <div class="care-grid">
+          <div class="care-box" id="vax-box">
+            <div class="care-top">
+              <span class="care-title">Impfung</span>
+              <span class="info-badge" id="vax-status-badge">--</span>
+            </div>
+            <div class="care-meta" id="vax-meta">Letzter Termin: -- · Nächster Termin: --</div>
+            <form class="care-form" id="vax-form">
+              <input type="date" class="field-input" id="vax-last-date" aria-label="Letzter Impftermin" required />
+              <select id="vax-interval" aria-label="Impfintervall">
+                <option value="12">alle 12 Monate</option>
+                <option value="24">alle 24 Monate</option>
+                <option value="36">alle 36 Monate</option>
+              </select>
+              <button type="submit">Speichern</button>
+            </form>
           </div>
-          <div class="care-meta" id="vax-meta">Letzter Termin: -- · Nächster Termin: --</div>
-          <form class="care-form" id="vax-form">
-            <input type="date" class="field-input" id="vax-last-date" aria-label="Letzter Impftermin" required />
-            <select id="vax-interval" aria-label="Impfintervall">
-              <option value="12">alle 12 Monate</option>
-              <option value="24">alle 24 Monate</option>
-              <option value="36">alle 36 Monate</option>
-            </select>
-            <button type="submit">Speichern</button>
-          </form>
-        </div>
 
-        <div class="care-box" id="deworm-box">
-          <div class="care-top">
-            <span class="care-title">Wurmkur</span>
-            <span class="info-badge" id="deworm-status-badge">--</span>
+          <div class="care-box" id="deworm-box">
+            <div class="care-top">
+              <span class="care-title">Wurmkur</span>
+              <span class="info-badge" id="deworm-status-badge">--</span>
+            </div>
+            <div class="care-meta" id="deworm-meta">Letzte Wurmkur: -- · Nächste Wurmkur: --</div>
+            <form class="care-form" id="deworm-form">
+              <input type="date" class="field-input" id="deworm-last-date" aria-label="Letzte Wurmkur" required />
+              <select id="deworm-interval" aria-label="Wurmkur-Intervall">
+                <option value="3">alle 3 Monate</option>
+                <option value="6">alle 6 Monate</option>
+                <option value="12">alle 12 Monate</option>
+              </select>
+              <button type="submit">Speichern</button>
+            </form>
           </div>
-          <div class="care-meta" id="deworm-meta">Letzte Wurmkur: -- · Nächste Wurmkur: --</div>
-          <form class="care-form" id="deworm-form">
-            <input type="date" class="field-input" id="deworm-last-date" aria-label="Letzte Wurmkur" required />
-            <select id="deworm-interval" aria-label="Wurmkur-Intervall">
-              <option value="3">alle 3 Monate</option>
-              <option value="6">alle 6 Monate</option>
-              <option value="12">alle 12 Monate</option>
-            </select>
-            <button type="submit">Speichern</button>
-          </form>
         </div>
       </div>
-    </section>
+    </details>
 
-    <!-- Gewichts-Historie & Chart -->
-    <section class="info-card">
-      <div class="info-head">
-        <span class="info-title">⚖️ Gewichts-Historie &amp; Verlauf</span>
+    <!-- 6. Gewichts-Historie & Chart -->
+    <details class="info-card" id="weight-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">⚖️ Gewichts-Historie &amp; Verlauf</span></span>
         <span class="info-badge" id="weight-trend-badge">Trend: --</span>
+      </summary>
+      <div class="details-body">
+        <form class="weight-form" id="weight-form">
+          <input type="number" step="0.01" min="0.2" max="25" class="field-input" id="weight-input" placeholder="kg (z. B. 4.8)" required />
+          <input type="date" class="field-input" id="weight-date-input" required />
+          <button type="submit">Speichern</button>
+        </form>
+
+        <div class="chart-box">
+          <canvas id="weightChart"></canvas>
+        </div>
+
+        <div class="history-chips" id="weight-history-chips"></div>
+        <div class="info-note">Einzelne Werte lassen sich über <strong>×</strong> direkt aus der Historie löschen.</div>
       </div>
+    </details>
 
-      <form class="weight-form" id="weight-form">
-        <input type="number" step="0.01" min="0.2" max="25" class="field-input" id="weight-input" placeholder="kg (z. B. 4.8)" required />
-        <input type="date" class="field-input" id="weight-date-input" required />
-        <button type="submit">Speichern</button>
-      </form>
-
-      <div class="chart-box">
-        <canvas id="weightChart"></canvas>
-      </div>
-
-      <div class="history-chips" id="weight-history-chips"></div>
-      <div class="info-note">Einzelne Werte lassen sich über <strong>×</strong> direkt aus der Historie löschen.</div>
-    </section>
-
-    <!-- Interaktiver Symptom-Checker -->
-    <section class="info-card" id="symptom-section">
-      <div class="info-head">
-        <span class="info-title">🩺 Symptom-Auswahl &amp; Verdacht</span>
+    <!-- 7. Interaktiver Symptom-Checker -->
+    <details class="info-card" id="symptom-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🩺 Symptom-Auswahl &amp; Verdacht</span></span>
         <span class="info-badge state-low" id="symptom-urgency-badge">Keine Auswahl</span>
+      </summary>
+      <div class="details-body">
+        <div class="info-note">Kategorie &amp; beobachtete Symptome antippen – die App nennt mögliche Verdachtsursachen und wie dringend Handeln ist:</div>
+
+        <div class="context-row" id="context-buttons">
+          <button type="button" class="ctx-btn active" data-ctx="general">Allgemein</button>
+          <button type="button" class="ctx-btn" data-ctx="food_change">Futterumstellung</button>
+          <button type="button" class="ctx-btn" data-ctx="senior">Senior / Kater</button>
+        </div>
+
+        <div class="symptom-grid" id="symptom-buttons"></div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" id="clear-symptoms-btn" style="padding: 4px 9px; font-size: 0.74rem;">Auswahl zurücksetzen</button>
+        </div>
+
+        <div class="symptom-results" id="symptom-results"></div>
       </div>
-      <div class="info-note">Kategorie &amp; beobachtete Symptome antippen – die App nennt mögliche Verdachtsursachen und wie dringend Handeln ist:</div>
+    </details>
 
-      <div class="context-row" id="context-buttons">
-        <button type="button" class="ctx-btn active" data-ctx="general">Allgemein</button>
-        <button type="button" class="ctx-btn" data-ctx="food_change">Futterumstellung</button>
-        <button type="button" class="ctx-btn" data-ctx="senior">Senior / Kater</button>
+    <!-- 8. Wusstest du schon? -->
+    <details class="info-card" id="fact-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">💡 Wusstest du schon?</span></span>
+        <span class="info-badge">Katzenwissen</span>
+      </summary>
+      <div class="details-body">
+        <div class="fact-text" id="cat-fact-text">Lade Katzenwissen…</div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" id="next-fact-btn" style="padding: 3px 9px; font-size: 0.74rem;">Nächster Fakt ↻</button>
+        </div>
       </div>
+    </details>
 
-      <div class="symptom-grid" id="symptom-buttons"></div>
-
-      <div style="display: flex; justify-content: flex-end;">
-        <button type="button" id="clear-symptoms-btn" style="padding: 4px 9px; font-size: 0.74rem;">Auswahl zurücksetzen</button>
-      </div>
-
-      <div class="symptom-results" id="symptom-results"></div>
-    </section>
-
-    <!-- Wusstest du schon? -->
-    <section class="info-card">
-      <div class="info-head">
-        <span class="info-title">💡 Wusstest du schon?</span>
-        <button type="button" id="next-fact-btn" style="padding: 3px 9px; font-size: 0.74rem;">Nächster Fakt ↻</button>
-      </div>
-      <div class="fact-text" id="cat-fact-text">Lade Katzenwissen…</div>
-    </section>
-
-    <!-- Saisonale Wohnungs- & Pflanzengefahren -->
-    <section class="info-card">
-      <div class="info-head">
-        <span class="info-title">🪴 Wohnung &amp; Giftiges (Monats-Check)</span>
+    <!-- 9. Saisonale Wohnungs- & Pflanzengefahren -->
+    <details class="info-card" id="hazard-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🪴 Wohnung &amp; Giftiges (Monats-Check)</span></span>
         <span class="info-badge" id="hazard-month-badge">Monat</span>
+      </summary>
+      <div class="details-body">
+        <div class="hazard-list" id="indoor-hazard-list"></div>
       </div>
-      <div class="hazard-list" id="indoor-hazard-list"></div>
-    </section>
+    </details>
 
-    <!-- Persönlicher Notiz-Merker -->
-    <section class="info-card">
-      <div class="info-head">
-        <span class="info-title">📝 Notiz-Merker zur Katze</span>
+    <!-- 10. Persönlicher Notiz-Merker -->
+    <details class="info-card" id="note-section">
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">📝 Notiz-Merker zur Katze</span></span>
         <span class="info-badge" id="note-status">Gespeichert</span>
+      </summary>
+      <div class="details-body">
+        <input type="text" class="field-input" id="cat-note-input" placeholder="Z. B. Futtermenge, Medikament, Klogang oder Tierarzt-Notiz…" />
+        <div class="weather-mini">
+          <span id="mini-location">Ort: Wittingen</span>
+          <span id="mini-weather">Außen: -- °C · -- %</span>
+        </div>
       </div>
-      <input type="text" class="field-input" id="cat-note-input" placeholder="Z. B. Futtermenge, Medikament, Klogang oder Tierarzt-Notiz…" />
-      <div class="weather-mini">
-        <span id="mini-location">Ort: Wittingen</span>
-        <span id="mini-weather">Außen: -- °C · -- %</span>
-      </div>
-    </section>
+    </details>
 
     <p class="disclaimer">
       <span class="copyright-line">© 2026 Rocco Campagna · PurrClime · Alle Rechte vorbehalten.</span>
-      Hinweis: Orientierungshilfe für Haushalt und Beobachtung – ersetzt keine tierärztliche Untersuchung oder Diagnose. Bei akuten Notfällen sofort Tierarzt/Tierklinik kontaktieren.
+      Hinweis: Orientierungshilfe für Haushalt und Beobachtung – ersetzt keine tierärztliche Untersuchung oder Diagnose sowie keine rechtsverbindliche Versicherungsauskunft. Bei akuten Notfällen sofort Tierarzt/Tierklinik kontaktieren.
     </p>
   </main>
 
   <script>
     /* Copyright (c) 2026 Rocco Campagna - Alle Rechte vorbehalten */
-    const CATS_STORAGE_KEY = "purrclime_cats_v8";
-    const ACTIVE_CAT_KEY = "purrclime_active_cat_v8";
+    const CATS_STORAGE_KEY = "purrclime_cats_v9";
+    const ACTIVE_CAT_KEY = "purrclime_active_cat_v9";
     const COORDS = { lat: 52.7286, lon: 10.7414, name: "Wittingen" };
 
     const COAT_PALETTES = {
-      tabby_brown: {
-        label: "Braun-Getigert",
-        body: "#a8744a",
-        tail: "#9c6b43",
-        ear: "#96643c",
-        paw: "#b88458",
-        stripe: "#543620",
-        nose: "#d99490",
-        swatch: "#a8744a",
-        striped: true,
-        bicolor: false
-      },
-      tabby_grey: {
-        label: "Grau-Getigert",
-        body: "#8e969e",
-        tail: "#7e868e",
-        ear: "#777f87",
-        paw: "#a3abb3",
-        stripe: "#434950",
-        nose: "#d69a9a",
-        swatch: "#8e969e",
-        striped: true,
-        bicolor: false
-      },
-      black: {
-        label: "Schwarz",
-        body: "#282c32",
-        tail: "#22262b",
-        ear: "#1f2328",
-        paw: "#343940",
-        stripe: "#14171a",
-        nose: "#4e535a",
-        swatch: "#282c32",
-        striped: false,
-        bicolor: false
-      },
-      white: {
-        label: "Weiß",
-        body: "#eceff2",
-        tail: "#dfe4e8",
-        ear: "#d8dee3",
-        paw: "#f5f7f9",
-        stripe: "#b5bec6",
-        nose: "#e5989b",
-        swatch: "#eceff2",
-        striped: false,
-        bicolor: false
-      },
-      grey_blue: {
-        label: "Grau / Blau",
-        body: "#6d7b88",
-        tail: "#606e7b",
-        ear: "#586673",
-        paw: "#7e8d9b",
-        stripe: "#434e59",
-        nose: "#9ca8b3",
-        swatch: "#6d7b88",
-        striped: false,
-        bicolor: false
-      },
-      orange_red: {
-        label: "Rot / Orange",
-        body: "#d47a43",
-        tail: "#c26c37",
-        ear: "#b5612e",
-        paw: "#e08c58",
-        stripe: "#854119",
-        nose: "#e39691",
-        swatch: "#d47a43",
-        striped: true,
-        bicolor: false
-      },
-      calico_tortie: {
-        label: "Glückskatze / Schildpatt",
-        body: "#c97a48",
-        tail: "#2d3036",
-        ear: "#2d3036",
-        paw: "#f2f4f6",
-        stripe: "#2d3036",
-        nose: "#d9928e",
-        swatch: "#c97a48",
-        striped: false,
-        bicolor: true
-      },
-      bicolor_tuxedo: {
-        label: "Schwarz-Weiß / Bicolor",
-        body: "#282c32",
-        tail: "#24282e",
-        ear: "#22262b",
-        paw: "#f2f4f6",
-        stripe: "#16191d",
-        nose: "#d99490",
-        swatch: "#49505a",
-        striped: false,
-        bicolor: true
-      }
+      tabby_brown: { label: "Braun-Getigert", body: "#a8744a", tail: "#9c6b43", ear: "#96643c", paw: "#b88458", stripe: "#543620", nose: "#d99490", swatch: "#a8744a", striped: true },
+      tabby_grey: { label: "Grau-Getigert", body: "#8e969e", tail: "#7e868e", ear: "#777f87", paw: "#a3abb3", stripe: "#434950", nose: "#d69a9a", swatch: "#8e969e", striped: true },
+      black: { label: "Schwarz", body: "#282c32", tail: "#22262b", ear: "#1f2328", paw: "#343940", stripe: "#14171a", nose: "#4e535a", swatch: "#282c32", striped: false },
+      white: { label: "Weiß", body: "#eceff2", tail: "#dfe4e8", ear: "#d8dee3", paw: "#f5f7f9", stripe: "#b5bec6", nose: "#e5989b", swatch: "#eceff2", striped: false },
+      grey_blue: { label: "Grau / Blau", body: "#6d7b88", tail: "#606e7b", ear: "#586673", paw: "#7e8d9b", stripe: "#434e59", nose: "#9ca8b3", swatch: "#6d7b88", striped: false },
+      orange_red: { label: "Rot / Orange", body: "#d47a43", tail: "#c26c37", ear: "#b5612e", paw: "#e08c58", stripe: "#854119", nose: "#e39691", swatch: "#d47a43", striped: true },
+      calico_tortie: { label: "Glückskatze / Schildpatt", body: "#c97a48", tail: "#2d3036", ear: "#2d3036", paw: "#f2f4f6", stripe: "#2d3036", nose: "#d9928e", swatch: "#c97a48", striped: false },
+      bicolor_tuxedo: { label: "Schwarz-Weiß / Bicolor", body: "#282c32", tail: "#24282e", ear: "#22262b", paw: "#f2f4f6", stripe: "#16191d", nose: "#d99490", swatch: "#49505a", striped: false }
     };
 
     const FUR_LENGTH_LABELS = {
@@ -1629,52 +1752,57 @@
       long: "Langhaar"
     };
 
-    const FGS_CRITERIA = [
+    const COVERAGE_RULES = [
       {
-        id: "ears",
-        title: "Ohrenposition",
-        options: [
-          { score: 0, label: "0 · Entspannt vorn/seitlich" },
-          { score: 1, label: "1 · Leicht gedreht/gespreizt" },
-          { score: 2, label: "2 · Flach / stark nach außen" }
-        ]
+        id: "surgery",
+        keywords: ["op", "operation", "chirurg", "chirurgie", "narkose", "tumor", "fremdkörper", "darmverschluss", "kastration"],
+        verdict: "yes",
+        title: "JA – Operationen / chirurgische Eingriffe sind meist versichert",
+        detail: "In den meisten Katzen-OP- und Vollversicherungen sind medizinisch notwendige Operationen inkl. Narkose und Nachsorge gedeckt (Ausnahme: reine Kastration ohne medizinische Indikation oder bestehende Vorerkrankungen/Wartezeiten)."
       },
       {
-        id: "eyes",
-        title: "Augenöffnung",
-        options: [
-          { score: 0, label: "0 · Offen / sanft blinzelnd" },
-          { score: 1, label: "1 · Leicht verengt" },
-          { score: 2, label: "2 · Zugekniffen / zusammengepresst" }
-        ]
+        id: "dental",
+        keywords: ["zahn", "zahnstein", "forl", "dental", "zahnarzt", "zahnbehandlung"],
+        verdict: "maybe",
+        title: "TEILWEISE / TARIFABHÄNGIG – Zahnbehandlungen & FORL prüfen",
+        detail: "Reiner kosmetischer Zahnstein ohne medizinische Ursache wird oft ausgeschlossen oder limitiert; medizinisch notwendige Zahnbehandlungen/FORL sind je nach Tarif (oft mit Zuschuss oder Limit) enthalten."
       },
       {
-        id: "muzzle",
-        title: "Schnauze & Lefzen",
-        options: [
-          { score: 0, label: "0 · Entspannt & weich" },
-          { score: 1, label: "1 · Leicht angespannt" },
-          { score: 2, label: "2 · Verkrampft / angespannt" }
-        ]
+        id: "diagnostics",
+        keywords: ["blut", "blutbild", "labor", "röntgen", "ultraschall", "diagnostik", "untersuchung", "check"],
+        verdict: "yes",
+        title: "JA – Diagnostik (Blutbild, Röntgen, Ultraschall) bei Vollversicherung",
+        detail: "Bei einer Katzenkrankenversicherung sind diagnostische Leistungen bei Krankheit/Unfall meist enthalten; bei reinen OP-Tarifen oft nur im Zusammenhang mit einer OP."
       },
       {
-        id: "whiskers",
-        title: "Schnurrhaare",
-        options: [
-          { score: 0, label: "0 · Locker geschwungen" },
-          { score: 1, label: "1 · Leicht gestreckt/gerade" },
-          { score: 2, label: "2 · Steif / gebündelt" }
-        ]
+        id: "vax",
+        keywords: ["impf", "impfung", "vorsorge", "gesundheitspass"],
+        verdict: "maybe",
+        title: "TARIFABHÄNGIG – Impfung & Vorsorgebudget prüfen",
+        detail: "Viele Tarife bieten ein jährliches Vorsorge-/Impfbudget (z. B. 50–150 €), während Basistarife Vorsorge manchmal aussparen."
       },
       {
-        id: "head",
-        title: "Kopfhaltung",
-        options: [
-          { score: 0, label: "0 · Auf Schulterhöhe" },
-          { score: 1, label: "1 · Leicht gesenkt" },
-          { score: 2, label: "2 · Tief gesenkt / eingezogen" }
-        ]
+        id: "parasites",
+        keywords: ["wurm", "wurmkur", "entwurmung", "floh", "zecke", "parasit", "spot-on"],
+        verdict: "no",
+        title: "NEIN (häufig ausgeschlossen) – Wurmkur & Parasitenmittel",
+        detail: "Routinemäßige Wurmkuren und Zecken-/Flohmittel werden von vielen Versicherern als Routinepflege ausgeschlossen oder nur über ein festes Vorsorgebudget bezuschusst."
+      },
+      {
+        id: "preexisting",
+        keywords: ["vorerkrankung", "chronisch", "angeboren", "wartezeit"],
+        verdict: "no",
+        title: "NEIN / EINGESCHRÄNKT – Vorerkrankungen & Wartezeiten",
+        detail: "Bereits vor Versicherungsbeginn bekannte Beschwerden oder Leistungen während der Wartezeit sind in der Regel vom Schutz ausgenommen."
       }
+    ];
+
+    const FGS_CRITERIA = [
+      { id: "ears", title: "Ohrenposition", options: [{ score: 0, label: "0 · Entspannt vorn/seitlich" }, { score: 1, label: "1 · Leicht gedreht/gespreizt" }, { score: 2, label: "2 · Flach / stark nach außen" }] },
+      { id: "eyes", title: "Augenöffnung", options: [{ score: 0, label: "0 · Offen / sanft blinzelnd" }, { score: 1, label: "1 · Leicht verengt" }, { score: 2, label: "2 · Zugekniffen / zusammengepresst" }] },
+      { id: "muzzle", title: "Schnauze & Lefzen", options: [{ score: 0, label: "0 · Entspannt & weich" }, { score: 1, label: "1 · Leicht angespannt" }, { score: 2, label: "2 · Verkrampft / angespannt" }] },
+      { id: "whiskers", title: "Schnurrhaare", options: [{ score: 0, label: "0 · Locker geschwungen" }, { score: 1, label: "1 · Leicht gestreckt/gerade" }, { score: 2, label: "2 · Steif / gebündelt" }] },
+      { id: "head", title: "Kopfhaltung", options: [{ score: 0, label: "0 · Auf Schulterhöhe" }, { score: 1, label: "1 · Leicht gesenkt" }, { score: 2, label: "2 · Tief gesenkt / eingezogen" }] }
     ];
 
     const SYMPTOMS = [
@@ -1699,70 +1827,14 @@
     ];
 
     const CONDITIONS = [
-      {
-        name: "Harnwegsverschluss / Blasenentzündung",
-        symptoms: ["litter_strain", "lethargy", "vomiting_freq"],
-        urgency: "high",
-        urgencyLabel: "Notfall! Sofort Tierarzt",
-        desc: "Pressen auf dem Katzenklo ohne oder mit wenig Urinabsatz ist ein akuter Notfall – besonders bei Katern wegen Harnstau lebensgefährlich.",
-        action: "Sofort Tierarzt oder Tierklinik aufsuchen."
-      },
-      {
-        name: "Vergiftung oder Kreislauf-/Atemproblem",
-        symptoms: ["drooling", "breathing", "pale_gums", "vomiting_freq", "lethargy"],
-        urgency: "high",
-        urgencyLabel: "Notfall! Sofort Tierarzt",
-        desc: "Atemnot/Hecheln in Ruhe, blasses Zahnfleisch, Speicheln oder plötzliche Mattigkeit können auf Vergiftung (z. B. Lilien, Öle, Futter) oder Kreislaufprobleme hinweisen.",
-        action: "Ruhe bewahren, mögliche Giftquellen sichern und sofort tierärztlich abklären lassen."
-      },
-      {
-        name: "Futterumstellung oder Magen-Darm-Reizung",
-        symptoms: ["food_change_issue", "diarrhea", "vomiting_freq", "no_eating"],
-        urgency: "mid",
-        urgencyLabel: "Zeitnah abklären",
-        desc: "Zu schneller Futterwechsel, ungewohnte Sorten oder Magen-Darm-Infekte führen häufig zu weichem Kot, Blähungen oder Erbrechen.",
-        action: "Futter langsamer anmischen; bei anhaltendem Durchfall oder Futterverweigerung zum Tierarzt."
-      },
-      {
-        name: "Haarballen oder leichte Magenreizung",
-        symptoms: ["vomiting_hair"],
-        urgency: "low",
-        urgencyLabel: "Beobachten",
-        desc: "Gelegentliches Herauswürgen von Haaren bei ansonsten fittem Verhalten kommt bei Wohnungskatzen häufig vor.",
-        action: "Bürsten, Katzengras/Malzpaste anbieten und Appetit sowie Klogang beobachten."
-      },
-      {
-        name: "Atemwegs-/Augenreizung oder Infekt",
-        symptoms: ["sneezing", "eye_discharge", "no_eating"],
-        urgency: "mid",
-        urgencyLabel: "Zeitnah abklären",
-        desc: "Niesen, Nasenausfluss oder ein zugekniffenes, tränendes Auge deuten auf Atemwegsinfekt, Zugluft oder Fremdkörper/Hornhautreizung hin.",
-        action: "Zugluft vermeiden; bei gerötetem/zugekniffenem Auge oder Ausfluss zeitnah untersuchen lassen."
-      },
-      {
-        name: "Krallen-, Pfoten- oder Gelenkbeschwerde",
-        symptoms: ["claw_issue", "limping"],
-        urgency: "mid",
-        urgencyLabel: "Zeitnah abklären",
-        desc: "Eingerissene/eingewachsene Krallen, Pfotenverletzungen oder Gelenkschmerzen fallen durch Humpeln, Lecken oder Schonen auf.",
-        action: "Pfote und Krallen vorsichtig prüfen; bei Schwellung oder Schmerz tierärztlich behandeln lassen."
-      },
-      {
-        name: "Ohrenreizung, Hautthema oder Stress",
-        symptoms: ["scratching_ears", "overgrooming"],
-        urgency: "low",
-        urgencyLabel: "Abklären / Beobachten",
-        desc: "Ohrenkratzen spricht für Ohrmilben/Gehörgangsreizung, starkes Lecken oft für Stress, Allergie oder Hautreizung.",
-        action: "Nicht tief im Ohr reinigen; Haut und Verhalten beobachten und bei Bedarf tierärztlich abklären."
-      },
-      {
-        name: "Nieren-, Schilddrüsen- oder Stoffwechselthema",
-        symptoms: ["drinking_more", "weight_change", "no_eating", "lethargy"],
-        urgency: "mid",
-        urgencyLabel: "Tierarzt + Check",
-        desc: "Veränderter Durst und Gewichtsveränderungen sind typische Anzeichen, bei denen ein Blut- und Urincheck sinnvoll ist.",
-        action: "Gewichtsverlauf dokumentieren und beim Tierarzt Blutwerte prüfen lassen."
-      }
+      { name: "Harnwegsverschluss / Blasenentzündung", symptoms: ["litter_strain", "lethargy", "vomiting_freq"], urgency: "high", urgencyLabel: "Notfall! Sofort Tierarzt", desc: "Pressen auf dem Katzenklo ohne oder mit wenig Urinabsatz ist ein akuter Notfall – besonders bei Katern wegen Harnstau lebensgefährlich.", action: "Sofort Tierarzt oder Tierklinik aufsuchen." },
+      { name: "Vergiftung oder Kreislauf-/Atemproblem", symptoms: ["drooling", "breathing", "pale_gums", "vomiting_freq", "lethargy"], urgency: "high", urgencyLabel: "Notfall! Sofort Tierarzt", desc: "Atemnot/Hecheln in Ruhe, blasses Zahnfleisch, Speicheln oder plötzliche Mattigkeit können auf Vergiftung (z. B. Lilien, Öle, Futter) oder Kreislaufprobleme hinweisen.", action: "Ruhe bewahren, mögliche Giftquellen sichern und sofort tierärztlich abklären lassen." },
+      { name: "Futterumstellung oder Magen-Darm-Reizung", symptoms: ["food_change_issue", "diarrhea", "vomiting_freq", "no_eating"], urgency: "mid", urgencyLabel: "Zeitnah abklären", desc: "Zu schneller Futterwechsel, ungewohnte Sorten oder Magen-Darm-Infekte führen häufig zu weichem Kot, Blähungen oder Erbrechen.", action: "Futter langsamer anmischen; bei anhaltendem Durchfall oder Futterverweigerung zum Tierarzt." },
+      { name: "Haarballen oder leichte Magenreizung", symptoms: ["vomiting_hair"], urgency: "low", urgencyLabel: "Beobachten", desc: "Gelegentliches Herauswürgen von Haaren bei ansonsten fittem Verhalten kommt bei Wohnungskatzen häufig vor.", action: "Bürsten, Katzengras/Malzpaste anbieten und Appetit sowie Klogang beobachten." },
+      { name: "Atemwegs-/Augenreizung oder Infekt", symptoms: ["sneezing", "eye_discharge", "no_eating"], urgency: "mid", urgencyLabel: "Zeitnah abklären", desc: "Niesen, Nasenausfluss oder ein zugekniffenes, tränendes Auge deuten auf Atemwegsinfekt, Zugluft oder Fremdkörper/Hornhautreizung hin.", action: "Zugluft vermeiden; bei gerötetem/zugekniffenem Auge oder Ausfluss zeitnah untersuchen lassen." },
+      { name: "Krallen-, Pfoten- oder Gelenkbeschwerde", symptoms: ["claw_issue", "limping"], urgency: "mid", urgencyLabel: "Zeitnah abklären", desc: "Eingerissene/eingewachsene Krallen, Pfotenverletzungen oder Gelenkschmerzen fallen durch Humpeln, Lecken oder Schonen auf.", action: "Pfote und Krallen vorsichtig prüfen; bei Schwellung oder Schmerz tierärztlich behandeln lassen." },
+      { name: "Ohrenreizung, Hautthema oder Stress", symptoms: ["scratching_ears", "overgrooming"], urgency: "low", urgencyLabel: "Abklären / Beobachten", desc: "Ohrenkratzen spricht für Ohrmilben/Gehörgangsreizung, starkes Lecken oft für Stress, Allergie oder Hautreizung.", action: "Nicht tief im Ohr reinigen; Haut und Verhalten beobachten und bei Bedarf tierärztlich abklären." },
+      { name: "Nieren-, Schilddrüsen- oder Stoffwechselthema", symptoms: ["drinking_more", "weight_change", "no_eating", "lethargy"], urgency: "mid", urgencyLabel: "Tierarzt + Check", desc: "Veränderter Durst und Gewichtsveränderungen sind typische Anzeichen, bei denen ein Blut- und Urincheck sinnvoll ist.", action: "Gewichtsverlauf dokumentieren und beim Tierarzt Blutwerte prüfen lassen." }
     ];
 
     const CAT_FACTS = [
@@ -1820,13 +1892,22 @@
       };
     }
 
+    function normalizeInsurance(ins) {
+      const i = ins && typeof ins === "object" ? ins : {};
+      return {
+        provider: typeof i.provider === "string" ? i.provider : "",
+        tariff: typeof i.tariff === "string" ? i.tariff : "",
+        waitingDays: i.waitingDays != null && i.waitingDays !== "" ? Number(i.waitingDays) : null,
+        yearlyLimit: i.yearlyLimit != null && i.yearlyLimit !== "" ? Number(i.yearlyLimit) : null,
+        notes: typeof i.notes === "string" ? i.notes : "",
+        docName: typeof i.docName === "string" ? i.docName : "",
+        docDataUrl: typeof i.docDataUrl === "string" ? i.docDataUrl : ""
+      };
+    }
+
     function normalizeWeights(weights) {
       if (!Array.isArray(weights)) return [];
-      return weights.map((w) => ({
-        id: w.id || makeId("w"),
-        date: w.date,
-        kg: Number(w.kg)
-      }));
+      return weights.map((w) => ({ id: w.id || makeId("w"), date: w.date, kg: Number(w.kg) }));
     }
 
     function normalizeAppointments(appts) {
@@ -1850,6 +1931,7 @@
         name: v.name || k,
         note: v.note || "",
         profile: normalizeProfile(v.profile),
+        insurance: normalizeInsurance(v.insurance),
         fgs: normalizeFgs(v.fgs),
         vax: v.vax || { lastDate: "", intervalMonths: 12 },
         deworm: v.deworm || { lastDate: "", intervalMonths: 3 },
@@ -1865,6 +1947,7 @@
           name: "Hera",
           note: "",
           profile: normalizeProfile({ coat: "tabby_brown", furLength: "short", breed: "EKH", sex: "Kätzin (kastriert)", birthYear: 2024, targetKg: 4.20 }),
+          insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2026-04-12", intervalMonths: 12 },
           deworm: { lastDate: "2026-09-10", intervalMonths: 3 },
@@ -1883,6 +1966,7 @@
           name: "Loki",
           note: "",
           profile: normalizeProfile({ coat: "black", furLength: "short", breed: "EKH", sex: "Kater (kastriert)", birthYear: 2024, targetKg: 4.90 }),
+          insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2026-02-20", intervalMonths: 12 },
           deworm: { lastDate: "2026-08-01", intervalMonths: 3 },
@@ -1898,6 +1982,7 @@
           name: "Weiß",
           note: "",
           profile: normalizeProfile({ coat: "white", furLength: "short", breed: "EKH", sex: "Kater (kastriert)", birthYear: 2022, targetKg: 5.00 }),
+          insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2025-12-15", intervalMonths: 12 },
           deworm: { lastDate: "2026-11-20", intervalMonths: 3 },
@@ -1937,7 +2022,7 @@
         localStorage.setItem(ACTIVE_CAT_KEY, activeCatId);
         return true;
       } catch (e) {
-        alert("Speicher voll – das angehängte PDF ist für den Browser-Speicher zu groß.");
+        alert("Speicher voll – die angehängte Datei ist für den Browser-Speicher zu groß.");
         return false;
       }
     }
@@ -1945,6 +2030,205 @@
     function getActiveCat() {
       return cats[activeCatId] || Object.values(cats)[0];
     }
+
+    /* Alle Bereiche auf- / zuklappen */
+    document.getElementById("expand-all-btn").addEventListener("click", () => {
+      document.querySelectorAll("details.info-card").forEach((d) => { d.open = true; });
+    });
+
+    document.getElementById("collapse-all-btn").addEventListener("click", () => {
+      document.querySelectorAll("details.info-card").forEach((d) => { d.open = false; });
+    });
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Datei konnte nicht gelesen werden."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openDataUrlInTab(dataUrl, mimeFallback = "application/pdf") {
+      if (!dataUrl) return;
+      try {
+        if (dataUrl.startsWith("data:")) {
+          const commaIdx = dataUrl.indexOf(",");
+          const meta = dataUrl.slice(5, commaIdx);
+          const mime = meta.split(";")[0] || mimeFallback;
+          const base64 = dataUrl.slice(commaIdx + 1);
+          const byteString = atob(base64);
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+          const blob = new Blob([ab], { type: mime });
+          const blobUrl = URL.createObjectURL(blob);
+          window.open(blobUrl, "_blank", "noopener");
+          return;
+        }
+      } catch (e) {}
+      window.open(dataUrl, "_blank", "noopener");
+    }
+
+    /* Katzenversicherung & Ja/Nein Deckungs-Check */
+    function renderInsuranceSection() {
+      const cat = getActiveCat();
+      cat.insurance = normalizeInsurance(cat.insurance);
+      const ins = cat.insurance;
+
+      const hasPolicyInfo = Boolean(ins.provider || ins.tariff || ins.docDataUrl || ins.notes);
+      const badge = document.getElementById("ins-badge");
+      badge.textContent = hasPolicyInfo ? (ins.provider || "Hinterlegt") : "Nicht hinterlegt";
+      badge.className = hasPolicyInfo ? "info-badge state-low" : "info-badge";
+
+      document.getElementById("hero-ins-status").textContent = hasPolicyInfo ? "Aktiv" : "Keine";
+      document.getElementById("hero-ins-sub").textContent = ins.provider ? ins.provider.slice(0, 16) : (ins.docName ? "Police da" : "Police fehlt");
+
+      document.getElementById("ins-provider").value = ins.provider || "";
+      document.getElementById("ins-tariff").value = ins.tariff || "";
+      document.getElementById("ins-waiting-days").value = ins.waitingDays != null ? ins.waitingDays : "";
+      document.getElementById("ins-yearly-limit").value = ins.yearlyLimit != null ? ins.yearlyLimit : "";
+      document.getElementById("ins-notes").value = ins.notes || "";
+
+      const openDocBtn = document.getElementById("ins-open-doc-btn");
+      const clearBtn = document.getElementById("ins-clear-btn");
+      const docStatus = document.getElementById("ins-doc-status");
+
+      if (ins.docDataUrl) {
+        openDocBtn.style.display = "inline-block";
+        openDocBtn.textContent = `📄 ${ins.docName || "Police"} öffnen`;
+        docStatus.textContent = `Gespeicherte Police: ${ins.docName || "Dokument"}`;
+      } else {
+        openDocBtn.style.display = "none";
+        docStatus.textContent = hasPolicyInfo
+          ? `Tarifdaten gespeichert${ins.yearlyLimit ? ` · Jahreslimit: ${formatEur(ins.yearlyLimit)}` : ""}${ins.waitingDays != null ? ` · Wartezeit: ${ins.waitingDays} Tage` : ""}.`
+          : "Keine Police hochgeladen.";
+      }
+      clearBtn.style.display = hasPolicyInfo ? "inline-block" : "none";
+    }
+
+    document.getElementById("ins-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cat = getActiveCat();
+      const prev = normalizeInsurance(cat.insurance);
+      const fileInput = document.getElementById("ins-doc-file");
+
+      let docName = prev.docName;
+      let docDataUrl = prev.docDataUrl;
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        docName = f.name;
+        try {
+          docDataUrl = await readFileAsDataUrl(f);
+        } catch (err) {
+          alert("Datei konnte nicht gelesen werden.");
+          return;
+        }
+      }
+
+      const waitVal = document.getElementById("ins-waiting-days").value.trim();
+      const limVal = document.getElementById("ins-yearly-limit").value.trim();
+
+      const backup = JSON.stringify(cats);
+      cat.insurance = normalizeInsurance({
+        provider: document.getElementById("ins-provider").value.trim(),
+        tariff: document.getElementById("ins-tariff").value.trim(),
+        waitingDays: waitVal !== "" ? parseInt(waitVal, 10) : null,
+        yearlyLimit: limVal !== "" ? parseFloat(limVal) : null,
+        notes: document.getElementById("ins-notes").value.trim(),
+        docName,
+        docDataUrl
+      });
+
+      if (!saveCats()) {
+        cats = JSON.parse(backup);
+        return;
+      }
+
+      fileInput.value = "";
+      renderInsuranceSection();
+    });
+
+    document.getElementById("ins-open-doc-btn").addEventListener("click", () => {
+      const ins = normalizeInsurance(getActiveCat().insurance);
+      if (ins.docDataUrl) openDataUrlInTab(ins.docDataUrl);
+    });
+
+    document.getElementById("ins-clear-btn").addEventListener("click", () => {
+      const cat = getActiveCat();
+      cat.insurance = normalizeInsurance({});
+      saveCats();
+      renderInsuranceSection();
+      document.getElementById("ins-verdict-box").className = "ins-verdict";
+      document.getElementById("ins-verdict-title").textContent = "Noch keine Anfrage gestellt";
+      document.getElementById("ins-verdict-text").textContent = "Gib eine Behandlung, Untersuchung oder Leistung ein oder tippe einen Tag an.";
+    });
+
+    function runInsuranceCheck(rawQuery) {
+      const q = (rawQuery || "").trim().toLowerCase();
+      const verdictBox = document.getElementById("ins-verdict-box");
+      const verdictTitle = document.getElementById("ins-verdict-title");
+      const verdictText = document.getElementById("ins-verdict-text");
+
+      if (!q) {
+        verdictBox.className = "ins-verdict";
+        verdictTitle.textContent = "Bitte Leistung eingeben";
+        verdictText.textContent = "Z. B. „Zahnstein“, „OP“, „Blutbild“, „Impfung“ oder „Wurmkur“ eingeben.";
+        return;
+      }
+
+      const cat = getActiveCat();
+      const ins = normalizeInsurance(cat.insurance);
+      const customNotes = (ins.notes || "").toLowerCase();
+
+      // Eigene Tarifnotizen zuerst prüfen, falls explizit genannt
+      if (customNotes) {
+        const negMatch = customNotes.match(/(?:ausgeschlossen|nicht versichert|kein schutz|ohne)[^.;]*?\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/i);
+        const posMatch = customNotes.match(/(?:versichert|gedeckt|inklusive|mit)[^.;]*?\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/i);
+        if (negMatch && !posMatch) {
+          verdictBox.className = "ins-verdict verdict-no";
+          verdictTitle.textContent = `NEIN – Laut deinen Tarifnotizen für „${rawQuery.trim()}“ ausgeschlossen`;
+          verdictText.textContent = `Hinweis aus deinem Eintrag: ${negMatch[0].trim()}`;
+          return;
+        }
+        if (posMatch && !negMatch) {
+          verdictBox.className = "ins-verdict verdict-yes";
+          verdictTitle.textContent = `JA – Laut deinen Tarifnotizen für „${rawQuery.trim()}“ gedeckt`;
+          verdictText.textContent = `Hinweis aus deinem Eintrag: ${posMatch[0].trim()}`;
+          return;
+        }
+      }
+
+      const matchedRule = COVERAGE_RULES.find((r) => r.keywords.some((kw) => q.includes(kw)));
+      const policySuffix = ins.provider || ins.tariff
+        ? ` (Tarif: ${[ins.provider, ins.tariff].filter(Boolean).join(" · ")})`
+        : " (Allgemeine Orientierung – Police prüfen)";
+
+      if (matchedRule) {
+        verdictBox.className = `ins-verdict verdict-${matchedRule.verdict}`;
+        verdictTitle.textContent = `${matchedRule.title}${policySuffix}`;
+        verdictText.textContent = matchedRule.detail;
+      } else {
+        verdictBox.className = "ins-verdict verdict-maybe";
+        verdictTitle.textContent = `PRÜFEN – Keine eindeutige Ja/Nein-Regel für „${rawQuery.trim()}“${policySuffix}`;
+        verdictText.textContent = ins.docDataUrl
+          ? "Öffne die hinterlegte Police oben und prüfe den Leistungs-/Ausschlusskatalog für diesen genauen Begriff."
+          : "Lade oben die Police hoch oder ergänze Stichworte unter „Versicherte Leistungen & Ausschlüsse“, um den Check anzupassen.";
+      }
+    }
+
+    document.getElementById("ins-query-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runInsuranceCheck(document.getElementById("ins-query-input").value);
+    });
+
+    document.querySelectorAll("#ins-quick-tags .ins-tag").forEach((tag) => {
+      tag.addEventListener("click", () => {
+        const q = tag.getAttribute("data-q") || "";
+        document.getElementById("ins-query-input").value = q;
+        runInsuranceCheck(q);
+      });
+    });
 
     function applyCatAppearanceToSvg(cat) {
       const prof = normalizeProfile(cat.profile);
@@ -2053,19 +2337,27 @@
 
     /* JSON Backup Export & Import */
     document.getElementById("export-backup-btn").addEventListener("click", () => {
-      const hasPdfs = Object.values(cats).some((c) => (c.appointments || []).some((a) => Boolean(a.pdfDataUrl)));
-      const includePdfs = hasPdfs
-        ? confirm("Angehängte PDF-Rechnungen ebenfalls in die Backup-Datei einschließen?\n\nOK = Komplettes Archiv inkl. PDFs\nAbbrechen = Kompaktes Backup ohne PDF-Anhänge")
+      const hasDocs = Object.values(cats).some((c) =>
+        (c.appointments || []).some((a) => Boolean(a.pdfDataUrl)) || Boolean(c.insurance && c.insurance.docDataUrl)
+      );
+      const includeDocs = hasDocs
+        ? confirm("Angehängte PDF-Rechnungen & Versicherungsdokumente ebenfalls in die Backup-Datei einschließen?\n\nOK = Komplettes Archiv inkl. Dokumente\nAbbrechen = Kompaktes Backup ohne Anhänge")
         : true;
 
       const exportCats = {};
       for (const [k, c] of Object.entries(cats)) {
+        const ins = normalizeInsurance(c.insurance);
         exportCats[k] = {
           ...c,
+          insurance: {
+            ...ins,
+            docName: includeDocs ? ins.docName : "",
+            docDataUrl: includeDocs ? ins.docDataUrl : ""
+          },
           appointments: (c.appointments || []).map((a) => ({
             ...a,
-            pdfName: includePdfs ? a.pdfName : "",
-            pdfDataUrl: includePdfs ? a.pdfDataUrl : ""
+            pdfName: includeDocs ? a.pdfName : "",
+            pdfDataUrl: includeDocs ? a.pdfDataUrl : ""
           }))
         };
       }
@@ -2146,22 +2438,15 @@
     function computeFgsScore(fgs) {
       const norm = normalizeFgs(fgs);
       const total = Object.values(norm).reduce((a, b) => a + b, 0);
-      if (total >= 4) {
-        return { total, state: "pain", label: "Schmerzen möglich", badgeClass: "state-high" };
-      }
-      if (total >= 2) {
-        return { total, state: "borderline", label: "Grenzbereich", badgeClass: "state-mid" };
-      }
+      if (total >= 4) return { total, state: "pain", label: "Schmerzen möglich", badgeClass: "state-high" };
+      if (total >= 2) return { total, state: "borderline", label: "Grenzbereich", badgeClass: "state-mid" };
       return { total, state: "normal", label: "Normal", badgeClass: "state-low" };
     }
 
     function applySvgFgsExpression(fgsRes) {
       document.body.classList.remove("fgs-mid", "fgs-pain");
-      if (fgsRes.state === "pain") {
-        document.body.classList.add("fgs-pain");
-      } else if (fgsRes.state === "borderline") {
-        document.body.classList.add("fgs-mid");
-      }
+      if (fgsRes.state === "pain") document.body.classList.add("fgs-pain");
+      else if (fgsRes.state === "borderline") document.body.classList.add("fgs-mid");
     }
 
     function renderFgsSection() {
@@ -2242,45 +2527,13 @@
 
     function evaluateCareItem(careObj) {
       if (!careObj || !careObj.lastDate) {
-        return {
-          lastText: "--",
-          nextText: "--",
-          statusLabel: "Kein Termin",
-          badgeClass: "",
-          boxClass: "",
-          shortStatus: "Eintragen"
-        };
+        return { lastText: "--", nextText: "--", statusLabel: "Kein Termin", badgeClass: "", boxClass: "" };
       }
       const nextDate = addMonthsToIsoDate(careObj.lastDate, careObj.intervalMonths || 12);
       const days = daysUntilIsoDate(nextDate);
-      if (days < 0) {
-        return {
-          lastText: careObj.lastDate,
-          nextText: nextDate,
-          statusLabel: `Überfällig (${Math.abs(days)} T.)`,
-          badgeClass: "state-high",
-          boxClass: "due-overdue",
-          shortStatus: "Überfällig"
-        };
-      }
-      if (days <= 21) {
-        return {
-          lastText: careObj.lastDate,
-          nextText: nextDate,
-          statusLabel: days === 0 ? "Heute fällig" : `In ${days} Tagen`,
-          badgeClass: "state-mid",
-          boxClass: "due-soon",
-          shortStatus: days === 0 ? "Heute" : `In ${days}d`
-        };
-      }
-      return {
-        lastText: careObj.lastDate,
-        nextText: nextDate,
-        statusLabel: `In ${days} Tagen`,
-        badgeClass: "state-low",
-        boxClass: "",
-        shortStatus: "Aktuell"
-      };
+      if (days < 0) return { lastText: careObj.lastDate, nextText: nextDate, statusLabel: `Überfällig (${Math.abs(days)} T.)`, badgeClass: "state-high", boxClass: "due-overdue" };
+      if (days <= 21) return { lastText: careObj.lastDate, nextText: nextDate, statusLabel: days === 0 ? "Heute fällig" : `In ${days} Tagen`, badgeClass: "state-mid", boxClass: "due-soon" };
+      return { lastText: careObj.lastDate, nextText: nextDate, statusLabel: `In ${days} Tagen`, badgeClass: "state-low", boxClass: "" };
     }
 
     function renderCareSection() {
@@ -2323,10 +2576,7 @@
     document.getElementById("vax-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const cat = getActiveCat();
-      cat.vax = {
-        lastDate: document.getElementById("vax-last-date").value,
-        intervalMonths: parseInt(document.getElementById("vax-interval").value, 10) || 12
-      };
+      cat.vax = { lastDate: document.getElementById("vax-last-date").value, intervalMonths: parseInt(document.getElementById("vax-interval").value, 10) || 12 };
       saveCats();
       renderCareSection();
     });
@@ -2334,49 +2584,14 @@
     document.getElementById("deworm-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const cat = getActiveCat();
-      cat.deworm = {
-        lastDate: document.getElementById("deworm-last-date").value,
-        intervalMonths: parseInt(document.getElementById("deworm-interval").value, 10) || 3
-      };
+      cat.deworm = { lastDate: document.getElementById("deworm-last-date").value, intervalMonths: parseInt(document.getElementById("deworm-interval").value, 10) || 3 };
       saveCats();
       renderCareSection();
     });
 
-    function openPdfDataUrl(dataUrl) {
-      if (!dataUrl) return;
-      try {
-        const parts = dataUrl.split(",");
-        const byteString = atob(parts[1] || "");
-        const ab = new ArrayBuffer(byteString.length);
-        const ia = new Uint8Array(ab);
-        for (let i = 0; i < byteString.length; i++) {
-          ia[i] = byteString.charCodeAt(i);
-        }
-        const blob = new Blob([ab], { type: "application/pdf" });
-        const blobUrl = URL.createObjectURL(blob);
-        window.open(blobUrl, "_blank", "noopener");
-      } catch (e) {
-        window.open(dataUrl, "_blank", "noopener");
-      }
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("PDF konnte nicht gelesen werden."));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    /* Arzttermin-Planer & Kostenrechnung + PDF */
     function renderAppointmentsSection() {
       const cat = getActiveCat();
-      const list = [...(cat.appointments || [])].sort((a, b) => {
-        const ka = `${a.date || ""}T${a.time || "00:00"}`;
-        const kb = `${b.date || ""}T${b.time || "00:00"}`;
-        return kb.localeCompare(ka);
-      });
+      const list = [...(cat.appointments || [])].sort((a, b) => `${b.date || ""}T${b.time || "00:00"}`.localeCompare(`${a.date || ""}T${a.time || "00:00"}`));
 
       if (!document.getElementById("appt-date").value) {
         document.getElementById("appt-date").value = new Date().toISOString().slice(0, 10);
@@ -2388,12 +2603,6 @@
       document.getElementById("appt-count-badge").textContent = `${list.length} Einträge`;
       document.getElementById("appt-total-sum").textContent = formatEur(totalSum);
       document.getElementById("appt-open-sum").textContent = formatEur(openSum);
-      document.getElementById("hero-open-cost").textContent = formatEur(openSum);
-
-      const upcoming = [...list]
-        .filter((a) => daysUntilIsoDate(a.date) !== null && daysUntilIsoDate(a.date) >= 0)
-        .sort((a, b) => `${a.date}T${a.time || "00:00"}`.localeCompare(`${b.date}T${b.time || "00:00"}`))[0];
-      document.getElementById("hero-next-appt").textContent = upcoming ? `${upcoming.date.slice(5)}${upcoming.time ? ` ${upcoming.time}` : ""}` : "Kein Termin";
 
       const listEl = document.getElementById("appt-list");
       if (list.length === 0) {
@@ -2435,7 +2644,7 @@
         btn.addEventListener("click", () => {
           const aid = btn.getAttribute("data-open-pdf");
           const target = cat.appointments.find((x) => x.id === aid);
-          if (target && target.pdfDataUrl) openPdfDataUrl(target.pdfDataUrl);
+          if (target && target.pdfDataUrl) openDataUrlInTab(target.pdfDataUrl, "application/pdf");
         });
       });
 
@@ -2500,17 +2709,7 @@
 
       const cat = getActiveCat();
       const backup = JSON.stringify(cats);
-      cat.appointments.push({
-        id: makeId("a"),
-        date: dateVal,
-        time: timeVal,
-        reason: reasonVal,
-        clinic: clinicVal,
-        cost: costVal,
-        paid: paidVal,
-        pdfName,
-        pdfDataUrl
-      });
+      cat.appointments.push({ id: makeId("a"), date: dateVal, time: timeVal, reason: reasonVal, clinic: clinicVal, cost: costVal, paid: paidVal, pdfName, pdfDataUrl });
 
       if (!saveCats()) {
         cats = JSON.parse(backup);
@@ -2536,24 +2735,12 @@
           hour12: false
         }).formatToParts(now);
         const map = {};
-        for (const p of parts) {
-          if (p.type !== "literal") map[p.type] = p.value;
-        }
+        for (const p of parts) if (p.type !== "literal") map[p.type] = p.value;
         const hour = parseInt(map.hour, 10) % 24;
         const month = parseInt(map.month, 10);
-        return {
-          hhmm: `${String(hour).padStart(2, "0")}:${map.minute}`,
-          hhmmss: `${String(hour).padStart(2, "0")}:${map.minute}:${map.second}`,
-          hour,
-          month
-        };
+        return { hhmm: `${String(hour).padStart(2, "0")}:${map.minute}`, hhmmss: `${String(hour).padStart(2, "0")}:${map.minute}:${map.second}`, hour, month };
       } catch (e) {
-        return {
-          hhmm: now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
-          hhmmss: now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-          hour: now.getHours(),
-          month: now.getMonth() + 1
-        };
+        return { hhmm: now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), hhmmss: now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }), hour: now.getHours(), month: now.getMonth() + 1 };
       }
     }
 
@@ -2573,10 +2760,7 @@
 
     function renderCatSelector() {
       const select = document.getElementById("cat-select");
-      select.innerHTML = Object.values(cats)
-        .map((c) => `<option value="${c.id}"${c.id === activeCatId ? " selected" : ""}>${c.name}</option>`)
-        .join("");
-
+      select.innerHTML = Object.values(cats).map((c) => `<option value="${c.id}"${c.id === activeCatId ? " selected" : ""}>${c.name}</option>`).join("");
       const cat = getActiveCat();
       document.getElementById("active-cat-title").textContent = cat.name;
       document.getElementById("cat-note-input").value = cat.note || "";
@@ -2599,6 +2783,7 @@
         name,
         note: "",
         profile: normalizeProfile({ coat: "tabby_brown", furLength: "short", breed: "EKH", sex: "Kätzin (kastriert)" }),
+        insurance: normalizeInsurance({}),
         fgs: defaultFgs(),
         vax: { lastDate: "", intervalMonths: 12 },
         deworm: { lastDate: "", intervalMonths: 3 },
@@ -2625,15 +2810,7 @@
 
     function computeWeightSummary(weights) {
       const sorted = [...(weights || [])].sort((a, b) => a.date.localeCompare(b.date));
-      if (sorted.length === 0) {
-        return {
-          sorted,
-          latestKg: null,
-          latestDate: "--",
-          trendLabel: "Keine Daten",
-          diffText: "--"
-        };
-      }
+      if (sorted.length === 0) return { sorted, latestKg: null, latestDate: "--", trendLabel: "Keine Daten", diffText: "--" };
       const latest = sorted[sorted.length - 1];
       let trendLabel = "Basiswert";
       let diffText = "1. Eintrag";
@@ -2646,13 +2823,7 @@
         else if (diff > 0) trendLabel = "Zunahme";
         else trendLabel = "Abnahme";
       }
-      return {
-        sorted,
-        latestKg: latest.kg,
-        latestDate: latest.date,
-        trendLabel,
-        diffText
-      };
+      return { sorted, latestKg: latest.kg, latestDate: latest.date, trendLabel, diffText };
     }
 
     function deleteWeightEntry(entryId) {
@@ -2670,9 +2841,7 @@
       document.getElementById("hero-weight").textContent = summary.latestKg != null ? `${summary.latestKg.toFixed(2)} kg` : "-- kg";
       const targetSuffix = targetKg && summary.latestKg != null ? ` · Ziel ${targetKg.toFixed(2)}` : "";
       document.getElementById("hero-weight-trend").textContent = `${summary.trendLabel} (${summary.diffText})${targetSuffix}`;
-      document.getElementById("weight-trend-badge").textContent = targetKg
-        ? `Trend: ${summary.trendLabel} · Ziel ${targetKg.toFixed(2)} kg`
-        : `Trend: ${summary.trendLabel}`;
+      document.getElementById("weight-trend-badge").textContent = targetKg ? `Trend: ${summary.trendLabel} · Ziel ${targetKg.toFixed(2)} kg` : `Trend: ${summary.trendLabel}`;
 
       if (!document.getElementById("weight-date-input").value) {
         document.getElementById("weight-date-input").value = new Date().toISOString().slice(0, 10);
@@ -2693,10 +2862,7 @@
           .join("");
 
         chipsEl.querySelectorAll(".chip-del-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const wid = btn.getAttribute("data-wid");
-            deleteWeightEntry(wid);
-          });
+          btn.addEventListener("click", () => deleteWeightEntry(btn.getAttribute("data-wid")));
         });
       }
 
@@ -2713,16 +2879,7 @@
           type: "line",
           data: {
             labels,
-            datasets: [{
-              label: `${cat.name} (kg)`,
-              data: values,
-              borderColor: accent,
-              backgroundColor: "rgba(56, 183, 100, 0.12)",
-              borderWidth: 2.2,
-              tension: 0.25,
-              pointRadius: 3.5,
-              fill: true
-            }]
+            datasets: [{ label: `${cat.name} (kg)`, data: values, borderColor: accent, backgroundColor: "rgba(56, 183, 100, 0.12)", borderWidth: 2.2, tension: 0.25, pointRadius: 3.5, fill: true }]
           },
           options: {
             responsive: true,
@@ -2731,13 +2888,7 @@
             plugins: { legend: { display: false } },
             scales: {
               x: { ticks: { color: muted }, grid: { display: false } },
-              y: {
-                ticks: {
-                  color: muted,
-                  callback: (v) => `${Number(v).toFixed(1)} kg`
-                },
-                grid: { color: "rgba(158, 178, 168, 0.12)" }
-              }
+              y: { ticks: { color: muted, callback: (v) => `${Number(v).toFixed(1)} kg` }, grid: { color: "rgba(158, 178, 168, 0.12)" } }
             }
           }
         });
@@ -2755,10 +2906,8 @@
       const kgVal = parseFloat(document.getElementById("weight-input").value);
       const dateVal = document.getElementById("weight-date-input").value;
       if (!Number.isFinite(kgVal) || kgVal <= 0 || !dateVal) return;
-
       const cat = getActiveCat();
       cat.weights.push({ id: makeId("w"), date: dateVal, kg: kgVal });
-
       document.getElementById("weight-input").value = "";
       saveCats();
       renderWeightSection();
@@ -2800,6 +2949,7 @@
       renderWeightSection();
       renderCareSection();
       renderAppointmentsSection();
+      renderInsuranceSection();
     }
 
     function evaluateCombinedWellbeing() {
@@ -2809,9 +2959,7 @@
       const badgeEl = document.getElementById("symptom-urgency-badge");
 
       const effectiveSet = new Set(selectedSymptoms);
-      if (selectedContext === "food_change" && effectiveSet.size === 0) {
-        effectiveSet.add("food_change_issue");
-      }
+      if (selectedContext === "food_change" && effectiveSet.size === 0) effectiveSet.add("food_change_issue");
 
       const scored = CONDITIONS.map((cond) => {
         const matches = cond.symptoms.filter((s) => effectiveSet.has(s));
@@ -2850,18 +2998,8 @@
       badgeEl.className = symBadgeCls;
 
       if (effectiveSet.size === 0 && fgsRes.total === 0) {
-        applyWellbeingLevel(
-          "low",
-          `Befinden: Ausgeglichen (${cat.name})`,
-          `${cat.name} wirkt unauffällig & entspannt`,
-          "Gesichtszüge normal (0/10) und keine Symptome ausgewählt."
-        );
-        resultsEl.innerHTML = `
-          <div class="suspect-card">
-            <div class="suspect-top"><span>Kein Symptom ausgewählt</span></div>
-            <div class="suspect-desc">Tippe oben Symptome an oder bewerte das Schmerzgesicht, um gezielte Hinweise zu erhalten.</div>
-          </div>
-        `;
+        applyWellbeingLevel("low", `Befinden: Ausgeglichen (${cat.name})`, `${cat.name} wirkt unauffällig & entspannt`, "Gesichtszüge normal (0/10) und keine Symptome ausgewählt.");
+        resultsEl.innerHTML = `<div class="suspect-card"><div class="suspect-top"><span>Kein Symptom ausgewählt</span></div><div class="suspect-desc">Tippe oben Symptome an oder bewerte das Schmerzgesicht, um gezielte Hinweise zu erhalten.</div></div>`;
         return;
       }
 
@@ -2871,19 +3009,9 @@
           isPain ? "mid" : "low",
           isPain ? `Befinden: Schmerzzeichen (${cat.name})` : `Befinden: Beobachten (${cat.name})`,
           isPain ? `Schmerzgesicht bei ${cat.name} (${fgsRes.total}/10)` : `Leichte Gesichtsauffälligkeit bei ${cat.name} (${fgsRes.total}/10)`,
-          isPain
-            ? "Schmerzgesicht-Score ab 4/10: Tierärztliche Untersuchung empfohlen und auf weitere Symptome achten."
-            : "Einzelne Gesichtsmerkmale leicht verändert – in Ruhe weiter beobachten."
+          isPain ? "Schmerzgesicht-Score ab 4/10: Tierärztliche Untersuchung empfohlen und auf weitere Symptome achten." : "Einzelne Gesichtsmerkmale leicht verändert – in Ruhe weiter beobachten."
         );
-        resultsEl.innerHTML = `
-          <div class="suspect-card ${isPain ? "urg-mid" : ""}">
-            <div class="suspect-top">
-              <span>Schmerzgesicht: ${fgsRes.total} / 10 (${fgsRes.label})</span>
-              <span class="info-badge ${fgsRes.badgeClass}">${fgsRes.label}</span>
-            </div>
-            <div class="suspect-desc">${isPain ? "Deutliche Gesichtsanspannung deutet auf Schmerzen hin – bitte Tierarzt kontaktieren." : "Geringe Punktzahl – in entspannter Umgebung nochmals gegenprüfen."}</div>
-          </div>
-        `;
+        resultsEl.innerHTML = `<div class="suspect-card ${isPain ? "urg-mid" : ""}"><div class="suspect-top"><span>Schmerzgesicht: ${fgsRes.total} / 10 (${fgsRes.label})</span><span class="info-badge ${fgsRes.badgeClass}">${fgsRes.label}</span></div><div class="suspect-desc">${isPain ? "Deutliche Gesichtsanspannung deutet auf Schmerzen hin – bitte Tierarzt kontaktieren." : "Geringe Punktzahl – in entspannter Umgebung nochmals gegenprüfen."}</div></div>`;
         return;
       }
 
@@ -2899,16 +3027,7 @@
       resultsEl.innerHTML = scored.slice(0, 3).map((item) => {
         const cardCls = item.urgency === "high" ? "suspect-card urg-high" : item.urgency === "mid" ? "suspect-card urg-mid" : "suspect-card";
         const pillCls = item.urgency === "high" ? "hazard-risk-pill pill-extreme" : item.urgency === "mid" ? "hazard-risk-pill pill-high" : "info-badge state-low";
-        return `
-          <div class="${cardCls}">
-            <div class="suspect-top">
-              <span>Verdacht: ${item.name}</span>
-              <span class="${pillCls}">${item.urgencyLabel}</span>
-            </div>
-            <div class="suspect-desc">${item.desc}</div>
-            <div class="suspect-action"><strong>Hinweis:</strong> ${item.action}</div>
-          </div>
-        `;
+        return `<div class="${cardCls}"><div class="suspect-top"><span>Verdacht: ${item.name}</span><span class="${pillCls}">${item.urgencyLabel}</span></div><div class="suspect-desc">${item.desc}</div><div class="suspect-action"><strong>Hinweis:</strong> ${item.action}</div></div>`;
       }).join("");
     }
 
@@ -2920,9 +3039,7 @@
 
     function showRandomFact() {
       let idx;
-      do {
-        idx = Math.floor(Math.random() * CAT_FACTS.length);
-      } while (idx === lastFactIndex && CAT_FACTS.length > 1);
+      do { idx = Math.floor(Math.random() * CAT_FACTS.length); } while (idx === lastFactIndex && CAT_FACTS.length > 1);
       lastFactIndex = idx;
       document.getElementById("cat-fact-text").textContent = CAT_FACTS[idx];
     }
@@ -2937,15 +3054,7 @@
       listEl.innerHTML = matches.map((h) => {
         const itemClass = h.risk === "extreme" ? "hazard-item risk-extreme" : "hazard-item risk-high";
         const pillClass = h.risk === "extreme" ? "hazard-risk-pill pill-extreme" : "hazard-risk-pill pill-high";
-        return `
-          <div class="${itemClass}">
-            <div class="hazard-top">
-              <span>${h.name}</span>
-              <span class="${pillClass}">${h.riskLabel}</span>
-            </div>
-            <div class="hazard-sym">Symptome: ${h.symptoms}</div>
-          </div>
-        `;
+        return `<div class="${itemClass}"><div class="hazard-top"><span>${h.name}</span><span class="${pillClass}">${h.riskLabel}</span></div><div class="hazard-sym">Symptome: ${h.symptoms}</div></div>`;
       }).join("");
     }
 
@@ -2975,17 +3084,10 @@
     document.getElementById("share-btn").addEventListener("click", async () => {
       const url = window.location.href;
       try {
-        if (navigator.share) {
-          await navigator.share({ title: "PurrClime", url });
-          return;
-        }
+        if (navigator.share) { await navigator.share({ title: "PurrClime", url }); return; }
       } catch (e) {}
       try {
-        if (navigator.clipboard) {
-          await navigator.clipboard.writeText(url);
-          alert("Link kopiert.");
-          return;
-        }
+        if (navigator.clipboard) { await navigator.clipboard.writeText(url); alert("Link kopiert."); return; }
       } catch (e) {}
       alert(url);
     });
@@ -2999,6 +3101,7 @@
     function refreshAll() {
       renderCatSelector();
       renderProfileSection();
+      renderInsuranceSection();
       renderFgsSection();
       renderCareSection();
       renderAppointmentsSection();
