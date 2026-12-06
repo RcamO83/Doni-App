@@ -1,5 +1,5 @@
 <!--
-  PurrClime · Steckbrief, reaktive SVG-Katze, Jahres-Gesundheitsbudget, Gewichtshistorie, Impfung & Wurmkur, Arzttermine & Kosten (inkl. PDF), Schmerzgesicht (FGS), Symptom-Check, Katzenversicherung (Upload + Deckungs-Check), auf-/zuklappbare Bereiche, Backup/Restore & Katzenwissen
+  PurrClime · Steckbrief, reaktive SVG-Katze, Jahres-Gesundheitsbudget, Gewichtshistorie, Impfung & Wurmkur, Arzttermine & Kosten (inkl. PDF), Schmerzgesicht (FGS), Symptom-Check, Katzenversicherung (PDF-Auto-Auslese + Deckungs-Check), auf-/zuklappbare Bereiche, Backup/Restore & Katzenwissen
   Teil der Suite von Rocco Campagna (wie Meppy-App & WoofClime).
   Copyright (c) 2026 Rocco Campagna. Alle Rechte vorbehalten.
 -->
@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="PurrClime" />
   <title>PurrClime · Steckbrief, Befinden, Budget, Gewicht, Termine, Kosten, Versicherung &amp; Schmerzgesicht</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
@@ -276,98 +277,28 @@
       50% { opacity: 0.34; }
     }
 
-    #window-sky {
-      fill: #8db5cf;
-      transition: fill 0.4s ease;
-    }
-
-    body.is-twilight #window-sky {
-      fill: #df8a5c;
-    }
-
-    body.is-night #window-sky {
-      fill: #132238;
-    }
-
-    #window-moon,
-    #window-stars {
-      display: none;
-    }
-
-    body.is-night #window-moon,
-    body.is-night #window-stars {
-      display: block;
-    }
-
-    #lamp-halo {
-      animation: lampGlow 4s ease-in-out infinite;
-    }
-
-    #tabby-cat {
-      animation: catPurrCalm 2.8s ease-in-out infinite;
-      transition: transform 0.25s ease;
-    }
-
-    body.level-high #tabby-cat {
-      animation: catPurrAlert 3.6s ease-in-out infinite;
-    }
-
-    #tabby-tail {
-      transform-origin: 185px 158px;
-      animation: tailGentle 3.1s ease-in-out infinite;
-    }
-
-    body.level-high #tabby-tail {
-      animation: tailTense 2.2s ease-in-out infinite;
-    }
-
-    #tabby-ear-l {
-      transform-origin: 214px 102px;
-      animation: earTwitch 5.2s ease-in-out infinite;
-      transition: transform 0.25s ease;
-    }
-
-    #tabby-ear-r {
-      transform-origin: 234px 102px;
-      transition: transform 0.25s ease;
-    }
-
+    #window-sky { fill: #8db5cf; transition: fill 0.4s ease; }
+    body.is-twilight #window-sky { fill: #df8a5c; }
+    body.is-night #window-sky { fill: #132238; }
+    #window-moon, #window-stars { display: none; }
+    body.is-night #window-moon, body.is-night #window-stars { display: block; }
+    #lamp-halo { animation: lampGlow 4s ease-in-out infinite; }
+    #tabby-cat { animation: catPurrCalm 2.8s ease-in-out infinite; transition: transform 0.25s ease; }
+    body.level-high #tabby-cat { animation: catPurrAlert 3.6s ease-in-out infinite; }
+    #tabby-tail { transform-origin: 185px 158px; animation: tailGentle 3.1s ease-in-out infinite; }
+    body.level-high #tabby-tail { animation: tailTense 2.2s ease-in-out infinite; }
+    #tabby-ear-l { transform-origin: 214px 102px; animation: earTwitch 5.2s ease-in-out infinite; transition: transform 0.25s ease; }
+    #tabby-ear-r { transform-origin: 234px 102px; transition: transform 0.25s ease; }
     body.fgs-mid #tabby-ear-l { transform: rotate(-14deg); }
     body.fgs-mid #tabby-ear-r { transform: rotate(14deg); }
-    body.fgs-mid #cat-eye-l,
-    body.fgs-mid #cat-eye-r {
-      transform: scaleY(0.55);
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-
+    body.fgs-mid #cat-eye-l, body.fgs-mid #cat-eye-r { transform: scaleY(0.55); transform-box: fill-box; transform-origin: center; }
     body.fgs-pain #tabby-ear-l { transform: rotate(-28deg); }
     body.fgs-pain #tabby-ear-r { transform: rotate(28deg); }
-    body.fgs-pain #cat-eye-l,
-    body.fgs-pain #cat-eye-r {
-      transform: scaleY(0.28);
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    body.fgs-pain #cat-whiskers {
-      transform: translateY(2px);
-      transition: transform 0.25s ease;
-    }
+    body.fgs-pain #cat-eye-l, body.fgs-pain #cat-eye-r { transform: scaleY(0.28); transform-box: fill-box; transform-origin: center; }
+    body.fgs-pain #cat-whiskers { transform: translateY(2px); transition: transform 0.25s ease; }
 
-    .status-content {
-      padding: 16px 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .badge-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .status-content { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .badge-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
     .badge {
       display: inline-flex;
@@ -382,493 +313,106 @@
       font-size: 0.9rem;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .status-headline { font-size: 1.16rem; font-weight: 700; line-height: 1.25; }
+    .status-reason { font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
 
-    .status-headline {
-      font-size: 1.16rem;
-      font-weight: 700;
-      line-height: 1.25;
-    }
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 2px; }
+    .stat-pill { background: #101915; border: 1px solid var(--card-border); border-radius: 12px; padding: 8px 10px; }
+    .stat-pill-label { font-size: 0.7rem; color: var(--muted); }
+    .stat-pill-val { font-size: 0.98rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .stat-pill-sub { font-size: 0.7rem; color: var(--accent); margin-top: 1px; }
 
-    .status-reason {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    details.info-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; }
+    details.info-card > summary.info-head { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; user-select: none; }
+    details.info-card > summary.info-head::-webkit-details-marker { display: none; }
+    details.info-card > summary.info-head:hover { background: rgba(255, 255, 255, 0.025); }
+    .summary-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .chevron { font-size: 0.74rem; color: var(--muted); transition: transform 0.2s ease; display: inline-block; }
+    details.info-card[open] > summary.info-head .chevron { transform: rotate(90deg); color: var(--accent); }
+    .details-body { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 9px; border-top: 1px solid rgba(44, 64, 55, 0.45); }
+    .info-title { font-size: 0.88rem; font-weight: 700; }
 
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 2px;
-    }
+    .info-badge { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .info-badge.state-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .info-badge.state-mid { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); }
+    .info-badge.state-low { background: rgba(56, 183, 100, 0.18); color: #86efac; border: 1px solid rgba(56, 183, 100, 0.45); }
 
-    .stat-pill {
-      background: #101915;
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
+    .info-note { font-size: 0.78rem; color: var(--muted); line-height: 1.42; }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .profile-field { display: flex; flex-direction: column; gap: 3px; }
+    .profile-field.span-2 { grid-column: 1 / -1; }
+    .profile-label { font-size: 0.7rem; color: var(--muted); }
+    .profile-summary-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .profile-pill { font-size: 0.73rem; padding: 4px 8px; border-radius: 8px; background: #101915; border: 1px solid #2c4037; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+    .coat-swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); display: inline-block; }
+
+    .budget-setup-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; align-items: end; }
+    .budget-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .budget-kpi { background: #101915; border: 1px solid #2c4037; border-radius: 11px; padding: 8px 9px; font-variant-numeric: tabular-nums; }
+    .budget-kpi-lbl { font-size: 0.69rem; color: var(--muted); }
+    .budget-kpi-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+    .budget-bar-wrap { background: #101915; border: 1px solid #2c4037; border-radius: 999px; height: 12px; overflow: hidden; padding: 2px; }
+    .budget-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease, background 0.25s ease; }
+    .budget-bar-fill.warn { background: #eab308; }
+    .budget-bar-fill.over { background: #ef4444; }
+    .budget-breakdown { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .budget-line { display: flex; justify-content: space-between; gap: 8px; }
+    .budget-line strong { color: var(--text); }
+
+    .ins-box { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; }
+    .ins-query-row { display: flex; gap: 7px; }
+    .ins-query-row input { flex: 1; min-width: 0; }
+    .ins-verdict { border-radius: 12px; padding: 10px 11px; border: 1px solid #2c4037; background: #17231e; display: flex; flex-direction: column; gap: 4px; }
+    .ins-verdict.verdict-yes { border-color: rgba(56, 183, 100, 0.65); background: rgba(56, 183, 100, 0.14); }
+    .ins-verdict.verdict-no { border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.14); }
+    .ins-verdict.verdict-maybe { border-color: rgba(234, 179, 8, 0.65); background: rgba(234, 179, 8, 0.14); }
+    .ins-verdict-head { font-size: 0.85rem; font-weight: 700; }
+    .ins-coverage-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ins-tag { font-size: 0.71rem; padding: 3px 8px; border-radius: 999px; background: #17231e; border: 1px solid #2c4037; color: var(--muted); cursor: pointer; }
+    .ins-tag:hover { border-color: var(--accent); color: var(--text); }
+
+    .pdf-extract-box {
+      background: #17231e;
+      border: 1px solid #2c4037;
+      border-radius: 10px;
       padding: 8px 10px;
-    }
-
-    .stat-pill-label {
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       color: var(--muted);
-    }
-
-    .stat-pill-val {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-pill-sub {
-      font-size: 0.7rem;
-      color: var(--accent);
-      margin-top: 1px;
-    }
-
-    details.info-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    details.info-card > summary.info-head {
-      list-style: none;
-      cursor: pointer;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      user-select: none;
-    }
-
-    details.info-card > summary.info-head::-webkit-details-marker {
+      line-height: 1.4;
       display: none;
     }
 
-    details.info-card > summary.info-head:hover {
-      background: rgba(255, 255, 255, 0.025);
-    }
-
-    .summary-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .chevron {
-      font-size: 0.74rem;
-      color: var(--muted);
-      transition: transform 0.2s ease;
-      display: inline-block;
-    }
-
-    details.info-card[open] > summary.info-head .chevron {
-      transform: rotate(90deg);
-      color: var(--accent);
-    }
-
-    .details-body {
-      padding: 10px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      border-top: 1px solid rgba(44, 64, 55, 0.45);
-    }
-
-    .info-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .info-badge {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .info-badge.state-high {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-
-    .info-badge.state-mid {
-      background: rgba(234, 179, 8, 0.18);
-      color: #fde047;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-    }
-
-    .info-badge.state-low {
-      background: rgba(56, 183, 100, 0.18);
-      color: #86efac;
-      border: 1px solid rgba(56, 183, 100, 0.45);
-    }
-
-    .info-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.42;
-    }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-
-    .profile-field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .profile-field.span-2 {
-      grid-column: 1 / -1;
-    }
-
-    .profile-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .profile-summary-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .profile-pill {
-      font-size: 0.73rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: #101915;
-      border: 1px solid #2c4037;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .coat-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      display: inline-block;
-    }
-
-    /* Jahres-Gesundheitsbudget */
-    .budget-setup-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 7px;
-      align-items: end;
-    }
-
-    .budget-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
-    .budget-kpi {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 11px;
-      padding: 8px 9px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .budget-kpi-lbl {
-      font-size: 0.69rem;
-      color: var(--muted);
-    }
-
-    .budget-kpi-val {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .budget-bar-wrap {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 999px;
-      height: 12px;
-      overflow: hidden;
-      padding: 2px;
-    }
-
-    .budget-bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.25s ease, background 0.25s ease;
-    }
-
-    .budget-bar-fill.warn {
-      background: #eab308;
-    }
-
-    .budget-bar-fill.over {
-      background: #ef4444;
-    }
-
-    .budget-breakdown {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 12px;
-      padding: 9px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .budget-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .budget-line strong {
-      color: var(--text);
-    }
-
-    .ins-box {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 12px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .ins-query-row {
-      display: flex;
-      gap: 7px;
-    }
-
-    .ins-query-row input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .ins-verdict {
-      border-radius: 12px;
-      padding: 10px 11px;
-      border: 1px solid #2c4037;
-      background: #17231e;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .ins-verdict.verdict-yes {
-      border-color: rgba(56, 183, 100, 0.65);
-      background: rgba(56, 183, 100, 0.14);
-    }
-
-    .ins-verdict.verdict-no {
-      border-color: rgba(239, 68, 68, 0.65);
-      background: rgba(239, 68, 68, 0.14);
-    }
-
-    .ins-verdict.verdict-maybe {
-      border-color: rgba(234, 179, 8, 0.65);
-      background: rgba(234, 179, 8, 0.14);
-    }
-
-    .ins-verdict-head {
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .ins-coverage-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .ins-tag {
-      font-size: 0.71rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #17231e;
-      border: 1px solid #2c4037;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .ins-tag:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .fgs-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .fgs-row {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .fgs-row-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .fgs-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-
-    .fgs-opt-btn {
-      font-size: 0.71rem;
-      padding: 6px 6px;
-      border-radius: 8px;
-      background: #17231e;
-      border: 1px solid #2c4037;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.25;
-    }
-
+    .fgs-grid { display: flex; flex-direction: column; gap: 8px; }
+    .fgs-row { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .fgs-row-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; }
+    .fgs-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .fgs-opt-btn { font-size: 0.71rem; padding: 6px 6px; border-radius: 8px; background: #17231e; border: 1px solid #2c4037; color: var(--muted); text-align: center; line-height: 1.25; }
     .fgs-opt-btn.active-0 { background: rgba(56, 183, 100, 0.18); border-color: #38b764; color: #86efac; font-weight: 700; }
     .fgs-opt-btn.active-1 { background: rgba(234, 179, 8, 0.18); border-color: #eab308; color: #fde047; font-weight: 700; }
     .fgs-opt-btn.active-2 { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; font-weight: 700; }
-
-    .fgs-guide-box {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 12px;
-      padding: 9px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
+    .fgs-guide-box { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
     .fgs-guide-box strong { color: var(--text); }
 
-    .appt-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-
+    .appt-form { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .appt-form .span-2 { grid-column: 1 / -1; }
-
-    .appt-form-actions {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 7px;
-      align-items: center;
-    }
-
-    .pdf-upload-box {
-      grid-column: 1 / -1;
-      background: #101915;
-      border: 1px dashed #2c4037;
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .appt-form-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: center; }
+    .pdf-upload-box { grid-column: 1 / -1; background: #101915; border: 1px dashed #2c4037; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
     .pdf-upload-label { font-size: 0.73rem; color: var(--muted); }
-
-    .appt-summary-bar {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .appt-sum-box {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .appt-summary-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .appt-sum-box { background: #101915; border: 1px solid #2c4037; border-radius: 10px; padding: 8px 10px; font-variant-numeric: tabular-nums; }
     .appt-sum-label { font-size: 0.7rem; color: var(--muted); }
     .appt-sum-val { font-size: 0.94rem; font-weight: 700; margin-top: 2px; }
-
     .appt-list { display: flex; flex-direction: column; gap: 7px; }
-
-    .appt-item {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 12px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
+    .appt-item { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .appt-item.is-open { border-color: rgba(234, 179, 8, 0.55); }
     .appt-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .appt-title { font-size: 0.83rem; font-weight: 700; }
     .appt-sub { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-
     .appt-pdf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
-    .pdf-open-btn {
-      padding: 3px 8px;
-      font-size: 0.7rem;
-      border-radius: 8px;
-      background: rgba(56, 183, 100, 0.14);
-      border-color: rgba(56, 183, 100, 0.45);
-      color: #86efac;
-    }
+    .pdf-open-btn { padding: 3px 8px; font-size: 0.7rem; border-radius: 8px; background: rgba(56, 183, 100, 0.14); border-color: rgba(56, 183, 100, 0.45); color: #86efac; }
     .pdf-mini-btn { padding: 3px 7px; font-size: 0.69rem; border-radius: 8px; }
-
-    .appt-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .appt-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
     .appt-cost { font-size: 0.85rem; font-weight: 700; color: var(--text); }
     .appt-actions { display: flex; align-items: center; gap: 5px; }
     .paid-toggle-btn { padding: 3px 8px; font-size: 0.7rem; border-radius: 8px; }
@@ -876,20 +420,11 @@
     .paid-toggle-btn.is-unpaid { background: rgba(234, 179, 8, 0.16); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
 
     .care-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
-    .care-box {
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 12px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .care-box { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; }
     .care-box.due-soon { border-color: rgba(234, 179, 8, 0.65); }
     .care-box.due-overdue { border-color: rgba(239, 68, 68, 0.75); background: rgba(239, 68, 68, 0.08); }
     .care-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .care-title { font-size: 0.84rem; font-weight: 700; }
-
     .care-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; }
     .care-form input, .care-form select { width: 100%; min-width: 0; font-size: 0.78rem; padding: 6px 8px; }
     .care-meta { font-size: 0.77rem; color: var(--muted); line-height: 1.4; font-variant-numeric: tabular-nums; }
@@ -899,44 +434,18 @@
     .weight-form input { width: 100%; min-width: 0; }
     .chart-box { position: relative; height: 165px; width: 100%; }
     .history-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .hist-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: #101915;
-      border: 1px solid #2c4037;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
+    .hist-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; padding: 4px 8px; border-radius: 8px; background: #101915; border: 1px solid #2c4037; color: var(--muted); font-variant-numeric: tabular-nums; }
     .hist-chip strong { color: var(--text); }
-
-    .chip-del-btn {
-      background: transparent;
-      border: none;
-      color: #fca5a5;
-      padding: 0 2px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-    }
-
+    .chip-del-btn { background: transparent; border: none; color: #fca5a5; padding: 0 2px; font-size: 0.82rem; font-weight: 700; line-height: 1; cursor: pointer; }
     .chip-del-btn:hover { background: rgba(239, 68, 68, 0.18); border-radius: 4px; color: #fecaca; }
 
     .context-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .ctx-btn { font-size: 0.73rem; padding: 5px 7px; border-radius: 9px; background: #101915; border: 1px solid #2c4037; color: var(--muted); text-align: center; }
     .ctx-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700; }
-
     .symptom-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .sym-btn { font-size: 0.75rem; padding: 6px 10px; border-radius: 10px; background: #101915; border: 1px solid #2c4037; color: var(--text); font-weight: 500; text-align: left; }
     .sym-btn.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700; }
     .sym-btn.red-flag.selected { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fecaca; }
-
     .symptom-results { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
     .suspect-card { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
     .suspect-card.urg-high { border-color: rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.08); }
@@ -948,7 +457,6 @@
     .hazard-risk-pill { font-size: 0.69rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .pill-extreme { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .pill-high { background: rgba(234, 179, 8, 0.2); color: #fde047; }
-
     .fact-text { font-size: 0.84rem; color: var(--text); line-height: 1.45; }
     .hazard-list { display: flex; flex-direction: column; gap: 7px; }
     .hazard-item { background: #101915; border: 1px solid #2c4037; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
@@ -957,18 +465,7 @@
     .hazard-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; }
     .hazard-sym { font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
 
-    .weather-mini {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: #101915;
-      border: 1px solid #2c4037;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .weather-mini { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); background: #101915; border: 1px solid #2c4037; border-radius: 10px; padding: 7px 10px; font-variant-numeric: tabular-nums; }
     .disclaimer { font-size: 0.74rem; color: var(--muted); text-align: center; line-height: 1.45; padding: 0 6px; }
     .copyright-line { display: block; font-weight: 600; color: var(--text); margin-bottom: 4px; }
   </style>
@@ -1247,34 +744,39 @@
 
         <div class="budget-breakdown">
           <div class="budget-line">
-            <span>Tierarztkosten im gewählten Jahr (inkl. offener Posten)</span>
+            <span>Tierarztkosten im gewählten Jahr</span>
             <strong id="budget-year-appts">0,00 €</strong>
           </div>
           <div class="budget-line">
-            <span>Zusätzliche Fix-/Vorsorgekosten (Impfung/Wurmkur/Medis)</span>
+            <span>Zusätzliche Kosten (Vorsorge / Wurmkur / Medis)</span>
             <strong id="budget-extra-display">0,00 €</strong>
           </div>
         </div>
 
         <form class="budget-setup-row" id="budget-extra-form">
           <div class="profile-field" style="grid-column: span 2;">
-            <span class="profile-label">Zusätzliche Gesundheitskosten im Jahr (€, z. B. Vorsorge/Futter/Medis)</span>
+            <span class="profile-label">Zusätzliche Gesundheitskosten im Jahr (€, z. B. Wurmkur/Vorsorge)</span>
             <input type="number" step="1" min="0" class="field-input" id="budget-extra-input" placeholder="0" />
           </div>
           <button type="submit">Übernehmen</button>
         </form>
+
+        <label class="info-note" style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+          <input type="checkbox" id="budget-covers-care-checkbox" />
+          <span>Impfung, Wurmkur &amp; Vorsorge laufen bei mir ausdrücklich mit über das Budget / Tarif (Deckungs-Check = <strong>JA</strong>)</span>
+        </label>
       </div>
     </details>
 
-    <!-- 3. Katzenversicherung & Deckungs-Check -->
-    <details class="info-card" id="insurance-section">
+    <!-- 3. Katzenversicherung (PDF-Auto-Auslese + Deckungs-Check) -->
+    <details class="info-card" id="insurance-section" open>
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🛡️ Katzenversicherung &amp; Deckungs-Check</span></span>
         <span class="info-badge" id="ins-badge">Nicht hinterlegt</span>
       </summary>
       <div class="details-body">
         <div class="ins-box">
-          <div class="info-note"><strong>1. Versicherungsschein hochladen &amp; Tarif speichern</strong> (PDF oder Bild):</div>
+          <div class="info-note"><strong>1. Versicherungsschein (PDF) hochladen &amp; automatisch auslesen</strong>:</div>
           <form class="profile-grid" id="ins-form">
             <div class="profile-field">
               <span class="profile-label">Versicherer</span>
@@ -1293,41 +795,43 @@
               <input type="number" min="0" step="50" class="field-input" id="ins-yearly-limit" placeholder="z. B. 1500" />
             </div>
             <div class="profile-field span-2">
-              <span class="profile-label">Versicherungsschein / Police (PDF, JPG, PNG)</span>
+              <span class="profile-label">Versicherungsschein / Police (PDF wird automatisch nach Text durchsucht)</span>
               <input type="file" class="field-input" id="ins-doc-file" accept="application/pdf,image/*,.pdf" />
             </div>
             <div class="profile-field span-2">
-              <span class="profile-label">Versicherte Leistungen &amp; Ausschlüsse</span>
-              <input type="text" class="field-input" id="ins-notes" placeholder="z. B. Versichert: OP, Zahnstein, Blutbild · Ausgeschlossen: Wurmkur, Vorerkrankung" />
+              <span class="profile-label">Versicherte Leistungen &amp; Ausschlüsse (wird aus PDF ergänzt)</span>
+              <input type="text" class="field-input" id="ins-notes" placeholder="z. B. Versichert: OP, Zahnstein, Wurmkur, Blutbild" />
             </div>
             <div class="profile-field span-2" style="display:flex; gap:7px; flex-wrap:wrap;">
               <button type="submit" style="flex:1;">Versicherung speichern</button>
+              <button type="button" id="ins-reparse-btn" style="display:none;">🔍 PDF auslesen</button>
               <button type="button" id="ins-open-doc-btn" style="display:none;">📄 Police öffnen</button>
               <button type="button" id="ins-clear-btn" style="display:none;">Löschen</button>
             </div>
           </form>
           <div class="info-note" id="ins-doc-status">Keine Police hochgeladen.</div>
+          <div class="pdf-extract-box" id="ins-pdf-extract-preview"></div>
         </div>
 
         <div class="ins-box">
           <div class="info-note"><strong>2. Direkt fragen: Ist das versichert? (Ja / Nein)</strong></div>
           <form class="ins-query-row" id="ins-query-form">
-            <input type="text" class="field-input" id="ins-query-input" placeholder="z. B. Zahnstein, OP, Blutbild, Impfung, Wurmkur…" />
+            <input type="text" class="field-input" id="ins-query-input" placeholder="z. B. Wurmkur, Zahnstein, OP, Blutbild, Impfung…" />
             <button type="submit">Prüfen</button>
           </form>
 
           <div class="ins-coverage-tags" id="ins-quick-tags">
+            <span class="ins-tag" data-q="Wurmkur">Wurmkur</span>
             <span class="ins-tag" data-q="OP / Operation">OP / Operation</span>
-            <span class="ins-tag" data-q="Zahnstein / Dentalröntgen">Zahnstein</span>
-            <span class="ins-tag" data-q="Blutbild & Labor">Blutbild</span>
-            <span class="ins-tag" data-q="Impfung & Vorsorge">Impfung</span>
-            <span class="ins-tag" data-q="Wurmkur & Zeckenmittel">Wurmkur</span>
+            <span class="ins-tag" data-q="Zahnstein">Zahnstein</span>
+            <span class="ins-tag" data-q="Blutbild">Blutbild</span>
+            <span class="ins-tag" data-q="Impfung">Impfung</span>
             <span class="ins-tag" data-q="Vorerkrankung">Vorerkrankung</span>
           </div>
 
           <div class="ins-verdict" id="ins-verdict-box">
             <div class="ins-verdict-head" id="ins-verdict-title">Noch keine Anfrage gestellt</div>
-            <div class="info-note" id="ins-verdict-text">Gib eine Behandlung oder Leistung ein oder tippe einen Tag an.</div>
+            <div class="info-note" id="ins-verdict-text">Gib eine Leistung ein (z. B. „Wurmkur“) oder tippe einen Tag an.</div>
           </div>
         </div>
       </div>
@@ -1528,9 +1032,14 @@
 
   <script>
     /* Copyright (c) 2026 Rocco Campagna - Alle Rechte vorbehalten */
-    const CATS_STORAGE_KEY = "purrclime_cats_v11";
-    const ACTIVE_CAT_KEY = "purrclime_active_cat_v11";
+    const CATS_STORAGE_KEY = "purrclime_cats_v12";
+    const ACTIVE_CAT_KEY = "purrclime_active_cat_v12";
     const COORDS = { lat: 52.7286, lon: 10.7414, name: "Wittingen" };
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     const COAT_PALETTES = {
       tabby_brown: { label: "Braun-Getigert", body: "#a8744a", tail: "#9c6b43", ear: "#96643c", paw: "#b88458", stripe: "#543620", nose: "#d99490", swatch: "#a8744a", striped: true },
@@ -1551,42 +1060,42 @@
         keywords: ["op", "operation", "chirurg", "chirurgie", "narkose", "tumor", "fremdkörper", "darmverschluss", "kastration"],
         verdict: "yes",
         title: "JA – Operationen / chirurgische Eingriffe sind meist versichert",
-        detail: "Medizinisch notwendige Operationen inkl. Narkose und Nachsorge sind in OP- und Vollversicherungen meist gedeckt (reine Kastration ohne medizinische Indikation oder bestehende Vorerkrankungen oft ausgenommen)."
+        detail: "Medizinisch notwendige Operationen inkl. Narkose und Nachsorge sind in OP- und Vollversicherungen meist gedeckt."
       },
       {
         id: "dental",
         keywords: ["zahn", "zahnstein", "forl", "dental", "zahnarzt", "zahnbehandlung"],
         verdict: "maybe",
         title: "TEILWEISE / TARIFABHÄNGIG – Zahnbehandlungen & FORL prüfen",
-        detail: "Kosmetischer Zahnstein ohne medizinische Ursache ist oft ausgeschlossen; medizinisch notwendige Zahnbehandlungen/FORL sind je nach Tarif (oft mit Zuschuss oder Limit) enthalten."
+        detail: "Kosmetischer Zahnstein ohne medizinische Ursache ist oft ausgeschlossen; medizinisch notwendige Zahnbehandlungen/FORL sind je nach Tarif enthalten."
       },
       {
         id: "diagnostics",
         keywords: ["blut", "blutbild", "labor", "röntgen", "ultraschall", "diagnostik", "untersuchung", "check"],
         verdict: "yes",
         title: "JA – Diagnostik (Blutbild, Röntgen, Ultraschall) bei Vollversicherung",
-        detail: "Bei einer Katzenkrankenversicherung sind diagnostische Leistungen bei Krankheit/Unfall meist enthalten; bei OP-Tarifen oft nur im Zusammenhang mit einer Operation."
+        detail: "Bei einer Katzenkrankenversicherung sind diagnostische Leistungen bei Krankheit/Unfall meist enthalten."
       },
       {
         id: "vax",
         keywords: ["impf", "impfung", "vorsorge", "gesundheitspass"],
         verdict: "maybe",
         title: "TARIFABHÄNGIG – Impfung & Vorsorgebudget prüfen",
-        detail: "Viele Tarife bieten ein jährliches Vorsorge-/Impfbudget, während einfache Tarife Vorsorge aussparen können."
+        detail: "Viele Tarife bieten ein jährliches Vorsorge-/Impfbudget oder laufen über dein Gesundheitsbudget."
       },
       {
         id: "parasites",
         keywords: ["wurm", "wurmkur", "entwurmung", "floh", "zecke", "parasit", "spot-on"],
-        verdict: "no",
-        title: "NEIN (häufig ausgeschlossen) – Wurmkur & Parasitenmittel",
-        detail: "Routine-Wurmkuren und Zecken-/Flohmittel werden von vielen Versicherern ausgeschlossen oder nur über ein festes Vorsorgebudget bezuschusst."
+        verdict: "maybe",
+        title: "PRÜFEN – Wurmkur / Parasitenmittel",
+        detail: "In reinen Standard-Policen manchmal ausgeschlossen, läuft aber häufig über ein Vorsorgebudget oder dein eigenes Gesundheitsbudget."
       },
       {
         id: "preexisting",
         keywords: ["vorerkrankung", "chronisch", "angeboren", "wartezeit"],
         verdict: "no",
         title: "NEIN / EINGESCHRÄNKT – Vorerkrankungen & Wartezeiten",
-        detail: "Vor Vertragsbeginn bekannte Beschwerden oder Leistungen während der Wartezeit sind in der Regel vom Schutz ausgenommen."
+        detail: "Vor Vertragsbeginn bekannte Beschwerden oder Leistungen während der Wartezeit sind meist ausgenommen."
       }
     ];
 
@@ -1677,7 +1186,8 @@
       return {
         year: safe.year ? Number(safe.year) : curYear,
         annualLimit: safe.annualLimit != null && safe.annualLimit !== "" ? Math.max(0, Number(safe.annualLimit)) : 500,
-        extraSpent: safe.extraSpent != null && safe.extraSpent !== "" ? Math.max(0, Number(safe.extraSpent)) : 0
+        extraSpent: safe.extraSpent != null && safe.extraSpent !== "" ? Math.max(0, Number(safe.extraSpent)) : 0,
+        coversCare: Boolean(safe.coversCare)
       };
     }
 
@@ -1704,7 +1214,8 @@
         yearlyLimit: i.yearlyLimit != null && i.yearlyLimit !== "" ? Number(i.yearlyLimit) : null,
         notes: typeof i.notes === "string" ? i.notes : "",
         docName: typeof i.docName === "string" ? i.docName : "",
-        docDataUrl: typeof i.docDataUrl === "string" ? i.docDataUrl : ""
+        docDataUrl: typeof i.docDataUrl === "string" ? i.docDataUrl : "",
+        extractedSummary: typeof i.extractedSummary === "string" ? i.extractedSummary : ""
       };
     }
 
@@ -1752,7 +1263,7 @@
           name: "Hera",
           note: "",
           profile: normalizeProfile({ coat: "tabby_brown", furLength: "short", breed: "EKH", sex: "Kätzin (kastriert)", birthYear: 2024, targetKg: 4.20 }),
-          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0 }),
+          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0, coversCare: true }),
           insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2026-04-12", intervalMonths: 12 },
@@ -1772,7 +1283,7 @@
           name: "Loki",
           note: "",
           profile: normalizeProfile({ coat: "black", furLength: "short", breed: "EKH", sex: "Kater (kastriert)", birthYear: 2024, targetKg: 4.90 }),
-          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0 }),
+          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0, coversCare: true }),
           insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2026-02-20", intervalMonths: 12 },
@@ -1789,7 +1300,7 @@
           name: "Weiß",
           note: "",
           profile: normalizeProfile({ coat: "white", furLength: "short", breed: "EKH", sex: "Kater (kastriert)", birthYear: 2022, targetKg: 5.00 }),
-          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0 }),
+          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0, coversCare: true }),
           insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2025-12-15", intervalMonths: 12 },
@@ -1867,6 +1378,7 @@
       document.getElementById("budget-year-input").value = b.year;
       document.getElementById("budget-limit-input").value = limit;
       document.getElementById("budget-extra-input").value = extraSpent;
+      document.getElementById("budget-covers-care-checkbox").checked = Boolean(b.coversCare);
 
       document.getElementById("budget-limit-display").textContent = formatEur(limit);
       document.getElementById("budget-spent-display").textContent = formatEur(totalSpent);
@@ -1922,6 +1434,14 @@
       renderBudgetSection();
     });
 
+    document.getElementById("budget-covers-care-checkbox").addEventListener("change", (e) => {
+      const cat = getActiveCat();
+      cat.budget = normalizeBudget({ ...cat.budget, coversCare: e.target.checked });
+      saveCats();
+      const qVal = document.getElementById("ins-query-input").value.trim();
+      if (qVal) runInsuranceCheck(qVal);
+    });
+
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1929,6 +1449,77 @@
         reader.onerror = () => reject(new Error("Datei konnte nicht gelesen werden."));
         reader.readAsDataURL(file);
       });
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const commaIdx = dataUrl.indexOf(",");
+      if (commaIdx === -1) return null;
+      const base64 = dataUrl.slice(commaIdx + 1);
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    /* PDF-Textauslese mit pdf.js */
+    async function extractInfoFromPdfDataUrl(dataUrl) {
+      if (!dataUrl || !window.pdfjsLib) return null;
+      try {
+        const bytes = dataUrlToUint8Array(dataUrl);
+        if (!bytes) return null;
+        const pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+        let fullText = "";
+        const maxPages = Math.min(pdf.numPages || 1, 8);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageStr = content.items.map((it) => ("str" in it ? it.str : "")).join(" ");
+          fullText += `\n${pageStr}`;
+        }
+        const cleaned = fullText.replace(/\s+/g, " ").trim();
+        if (!cleaned) return { rawText: "", summary: "PDF enthält keinen auslesbaren Text (z. B. reiner Scan ohne Texterkennung)." };
+
+        const lower = cleaned.toLowerCase();
+        const foundTopics = [];
+        const topicMap = [
+          ["Wurmkur", ["wurmkur", "entwurm", "parasit"]],
+          ["Impfung / Vorsorge", ["impf", "vorsorge", "gesundheitspass"]],
+          ["OP / Operation", ["operation", "chirurg", "narkose", "op-"]],
+          ["Zahn / Zahnstein", ["zahn", "zahnstein", "forl", "dental"]],
+          ["Blutbild / Labor", ["blutbild", "labor", "diagnostik", "röntgen", "ultraschall"]]
+        ];
+        for (const [label, kws] of topicMap) {
+          if (kws.some((k) => lower.includes(k))) foundTopics.push(label);
+        }
+
+        let detectedLimit = null;
+        const limitMatch = cleaned.match(/(?:jahreslimit|höchstleistung|versicherungssumme|budget)[^0-9]{0,25}(\d{2,5}(?:[.,]\d{1,2})?)/i);
+        if (limitMatch && limitMatch[1]) {
+          detectedLimit = parseFloat(limitMatch[1].replace(".", "").replace(",", "."));
+        }
+
+        let detectedWait = null;
+        const waitMatch = cleaned.match(/wartezeit[^0-9]{0,20}(\d{1,3})\s*tage?/i);
+        if (waitMatch && waitMatch[1]) {
+          detectedWait = parseInt(waitMatch[1], 10);
+        }
+
+        const providerHints = ["barmenia", "uelzener", "hansemerkur", "agila", "allianz", "helvetia", "dalpo", "petprotect"];
+        const detectedProvider = providerHints.find((ph) => lower.includes(ph)) || "";
+
+        return {
+          rawText: cleaned.slice(0, 4000),
+          foundTopics,
+          detectedLimit,
+          detectedWait,
+          detectedProvider: detectedProvider ? detectedProvider[0].toUpperCase() + detectedProvider.slice(1) : "",
+          summary: foundTopics.length > 0
+            ? `Erkannt aus PDF: ${foundTopics.join(", ")}${detectedLimit ? ` · Betrag/Limit ~ ${formatEur(detectedLimit)}` : ""}${detectedWait != null ? ` · Wartezeit ${detectedWait} T.` : ""}`
+            : `PDF-Text gelesen (${cleaned.length} Zeichen). Stichworte kannst du direkt in die Leistungen/Notizen eintragen.`
+        };
+      } catch (e) {
+        return { rawText: "", summary: "PDF-Text konnte nicht gelesen werden." };
+      }
     }
 
     function openDataUrlInTab(dataUrl, mimeFallback = "application/pdf") {
@@ -1952,10 +1543,88 @@
       window.open(dataUrl, "_blank", "noopener");
     }
 
-    document.getElementById("ins-doc-file").addEventListener("change", (e) => {
+    async function handleInsuranceFileSelection(file) {
+      const cat = getActiveCat();
+      const prev = normalizeInsurance(cat.insurance);
+      const statusEl = document.getElementById("ins-doc-status");
+      const previewEl = document.getElementById("ins-pdf-extract-preview");
+
+      statusEl.textContent = `Lese ${file.name} und durchsuche PDF-Text…`;
+      const dataUrl = await readFileAsDataUrl(file);
+      const parsed = await extractInfoFromPdfDataUrl(dataUrl);
+
+      let notes = prev.notes || "";
+      if (parsed && Array.isArray(parsed.foundTopics) && parsed.foundTopics.length > 0) {
+        const autoLine = `Versichert laut PDF: ${parsed.foundTopics.join(", ")}`;
+        if (!notes.toLowerCase().includes(autoLine.toLowerCase())) {
+          notes = notes ? `${notes} · ${autoLine}` : autoLine;
+        }
+      }
+
+      if (parsed && parsed.detectedProvider && !document.getElementById("ins-provider").value.trim()) {
+        document.getElementById("ins-provider").value = parsed.detectedProvider;
+      }
+      if (parsed && parsed.detectedLimit != null && !document.getElementById("ins-yearly-limit").value.trim()) {
+        document.getElementById("ins-yearly-limit").value = String(parsed.detectedLimit);
+      }
+      if (parsed && parsed.detectedWait != null && !document.getElementById("ins-waiting-days").value.trim()) {
+        document.getElementById("ins-waiting-days").value = String(parsed.detectedWait);
+      }
+      if (notes) {
+        document.getElementById("ins-notes").value = notes;
+      }
+
+      cat.insurance = normalizeInsurance({
+        ...prev,
+        provider: document.getElementById("ins-provider").value.trim(),
+        tariff: document.getElementById("ins-tariff").value.trim(),
+        waitingDays: document.getElementById("ins-waiting-days").value.trim() ? parseInt(document.getElementById("ins-waiting-days").value.trim(), 10) : prev.waitingDays,
+        yearlyLimit: document.getElementById("ins-yearly-limit").value.trim() ? parseFloat(document.getElementById("ins-yearly-limit").value.trim()) : prev.yearlyLimit,
+        notes,
+        docName: file.name,
+        docDataUrl: dataUrl,
+        extractedSummary: parsed ? parsed.summary : ""
+      });
+
+      saveCats();
+      renderInsuranceSection();
+
+      if (parsed && parsed.summary) {
+        previewEl.style.display = "block";
+        previewEl.textContent = parsed.summary;
+      }
+    }
+
+    document.getElementById("ins-doc-file").addEventListener("change", async (e) => {
       const f = e.target.files && e.target.files[0];
-      if (f) {
-        document.getElementById("ins-doc-status").textContent = `Ausgewählte Datei: ${f.name} – jetzt auf „Versicherung speichern“ klicken.`;
+      if (!f) return;
+      try {
+        await handleInsuranceFileSelection(f);
+      } catch (err) {
+        document.getElementById("ins-doc-status").textContent = "Datei konnte nicht verarbeitet werden.";
+      }
+    });
+
+    document.getElementById("ins-reparse-btn").addEventListener("click", async () => {
+      const cat = getActiveCat();
+      const ins = normalizeInsurance(cat.insurance);
+      if (!ins.docDataUrl) return;
+      const previewEl = document.getElementById("ins-pdf-extract-preview");
+      previewEl.style.display = "block";
+      previewEl.textContent = "Lese PDF-Text aus…";
+      const parsed = await extractInfoFromPdfDataUrl(ins.docDataUrl);
+      if (parsed) {
+        ins.extractedSummary = parsed.summary || "";
+        if (parsed.foundTopics && parsed.foundTopics.length > 0) {
+          const autoLine = `Versichert laut PDF: ${parsed.foundTopics.join(", ")}`;
+          if (!ins.notes.toLowerCase().includes(autoLine.toLowerCase())) {
+            ins.notes = ins.notes ? `${ins.notes} · ${autoLine}` : autoLine;
+            document.getElementById("ins-notes").value = ins.notes;
+          }
+        }
+        cat.insurance = normalizeInsurance(ins);
+        saveCats();
+        previewEl.textContent = parsed.summary || "PDF geprüft.";
       }
     });
 
@@ -1975,16 +1644,25 @@
       document.getElementById("ins-yearly-limit").value = ins.yearlyLimit != null ? ins.yearlyLimit : "";
       document.getElementById("ins-notes").value = ins.notes || "";
 
+      const reparseBtn = document.getElementById("ins-reparse-btn");
       const openDocBtn = document.getElementById("ins-open-doc-btn");
       const clearBtn = document.getElementById("ins-clear-btn");
       const docStatus = document.getElementById("ins-doc-status");
+      const previewEl = document.getElementById("ins-pdf-extract-preview");
 
       if (ins.docDataUrl) {
+        reparseBtn.style.display = "inline-block";
         openDocBtn.style.display = "inline-block";
         openDocBtn.textContent = `📄 ${ins.docName || "Police"} öffnen`;
         docStatus.textContent = `Gespeicherte Police: ${ins.docName || "Dokument"}`;
+        if (ins.extractedSummary) {
+          previewEl.style.display = "block";
+          previewEl.textContent = ins.extractedSummary;
+        }
       } else {
+        reparseBtn.style.display = "none";
         openDocBtn.style.display = "none";
+        previewEl.style.display = "none";
         docStatus.textContent = hasPolicyInfo
           ? `Tarifdaten gespeichert${ins.yearlyLimit ? ` · Jahreslimit: ${formatEur(ins.yearlyLimit)}` : ""}${ins.waitingDays != null ? ` · Wartezeit: ${ins.waitingDays} Tage` : ""}.`
           : "Keine Police hochgeladen.";
@@ -2000,11 +1678,24 @@
 
       let docName = prev.docName;
       let docDataUrl = prev.docDataUrl;
+      let extractedSummary = prev.extractedSummary;
+
       if (fileInput && fileInput.files && fileInput.files[0]) {
         const f = fileInput.files[0];
         docName = f.name;
         try {
           docDataUrl = await readFileAsDataUrl(f);
+          const parsed = await extractInfoFromPdfDataUrl(docDataUrl);
+          if (parsed) {
+            extractedSummary = parsed.summary || "";
+            if (parsed.foundTopics && parsed.foundTopics.length > 0) {
+              const autoLine = `Versichert laut PDF: ${parsed.foundTopics.join(", ")}`;
+              const curNotes = document.getElementById("ins-notes").value.trim();
+              if (!curNotes.toLowerCase().includes(autoLine.toLowerCase())) {
+                document.getElementById("ins-notes").value = curNotes ? `${curNotes} · ${autoLine}` : autoLine;
+              }
+            }
+          }
         } catch (err) {
           alert("Datei konnte nicht gelesen werden.");
           return;
@@ -2022,7 +1713,8 @@
         yearlyLimit: limVal !== "" ? parseFloat(limVal) : null,
         notes: document.getElementById("ins-notes").value.trim(),
         docName,
-        docDataUrl
+        docDataUrl,
+        extractedSummary
       });
 
       if (!saveCats()) {
@@ -2062,29 +1754,38 @@
       if (!q) {
         verdictBox.className = "ins-verdict";
         verdictTitle.textContent = "Bitte Leistung eingeben";
-        verdictText.textContent = "Z. B. „Zahnstein“, „OP“, „Blutbild“, „Impfung“ oder „Wurmkur“ eingeben.";
+        verdictText.textContent = "Z. B. „Wurmkur“, „Zahnstein“, „OP“, „Blutbild“ oder „Impfung“ eingeben.";
         return;
       }
 
       const cat = getActiveCat();
       const ins = normalizeInsurance(cat.insurance);
-      const customNotes = (ins.notes || "").toLowerCase();
+      const budget = normalizeBudget(cat.budget);
+      const customNotes = `${ins.notes || ""} ${ins.extractedSummary || ""}`.toLowerCase();
       const token = escapeRegex(q.split(/\s+/)[0] || q);
+
+      const isCareQuery = ["wurm", "wurmkur", "entwurm", "impf", "impfung", "vorsorge", "parasit"].some((k) => q.includes(k));
+      if (isCareQuery && budget.coversCare) {
+        verdictBox.className = "ins-verdict verdict-yes";
+        verdictTitle.textContent = `JA – Über dein Gesundheitsbudget (${formatEur(budget.annualLimit)}) / Tarif mit abgedeckt`;
+        verdictText.textContent = `Du hast aktiviert, dass Impfung, Wurmkur & Vorsorge über dein Budget/Tarif laufen. Aktuell noch frei im Budget: ${formatEur(Math.max(0, budget.annualLimit - ((cat.appointments || []).filter((a) => String(a.date || "").startsWith(`${budget.year}-`)).reduce((s, a) => s + Number(a.cost || 0), 0) + Number(budget.extraSpent || 0))))}.`;
+        return;
+      }
 
       if (customNotes) {
         const negRe = new RegExp(`(?:ausgeschlossen|nicht versichert|kein schutz|ohne)[^.;]*?${token}`, "i");
-        const posRe = new RegExp(`(?:versichert|gedeckt|inklusive|mit)[^.;]*?${token}`, "i");
+        const posRe = new RegExp(`(?:versichert|gedeckt|inklusive|mit|erkannt aus pdf:)[^.;]*?${token}`, "i");
         const negMatch = customNotes.match(negRe);
         const posMatch = customNotes.match(posRe);
         if (negMatch && !posMatch) {
           verdictBox.className = "ins-verdict verdict-no";
-          verdictTitle.textContent = `NEIN – Laut deinen Tarifnotizen für „${rawQuery.trim()}“ ausgeschlossen`;
+          verdictTitle.textContent = `NEIN – Laut deinen Tarif-/PDF-Angaben für „${rawQuery.trim()}“ ausgeschlossen`;
           verdictText.textContent = `Hinweis: ${negMatch[0].trim()}`;
           return;
         }
         if (posMatch && !negMatch) {
           verdictBox.className = "ins-verdict verdict-yes";
-          verdictTitle.textContent = `JA – Laut deinen Tarifnotizen für „${rawQuery.trim()}“ gedeckt`;
+          verdictTitle.textContent = `JA – Laut deinen Tarif-/PDF-Angaben für „${rawQuery.trim()}“ gedeckt`;
           verdictText.textContent = `Hinweis: ${posMatch[0].trim()}`;
           return;
         }
@@ -2563,7 +2264,7 @@
         name,
         note: "",
         profile: normalizeProfile({ coat: "tabby_brown", furLength: "short", breed: "EKH", sex: "Kätzin (kastriert)" }),
-        budget: normalizeBudget({ year: new Date().getFullYear(), annualLimit: 500, extraSpent: 0 }),
+        budget: normalizeBudget({ year: new Date().getFullYear(), annualLimit: 500, extraSpent: 0, coversCare: true }),
         insurance: normalizeInsurance({}),
         fgs: defaultFgs(),
         vax: { lastDate: "", intervalMonths: 12 },
