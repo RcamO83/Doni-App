@@ -1,1 +1,1510 @@
+<!--
+  PurrClime · Wohnzimmer-Katze, Gewichtshistorie, Symptom-Check & Katzenwissen
+  Teil der Suite von Rocco Campagna (wie Meppy-App & WoofClime).
+  Copyright (c) 2026 Rocco Campagna. Alle Rechte vorbehalten.
+-->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="author" content="Rocco Campagna" />
+  <meta name="copyright" content="Copyright (c) 2026 Rocco Campagna" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PurrClime" />
+  <title>PurrClime · Befinden, Gewicht &amp; Symptom-Check</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
+  <style>
+    :root {
+      --bg: #0f1714;
+      --card: #17231e;
+      --card-border: #283b33;
+      --text: #f2f6f4;
+      --muted: #9eb2a8;
+      --accent: #38b764;
+      --accent-soft: rgba(56, 183, 100, 0.16);
+    }
+
+    body.level-low {
+      --accent: #38b764;
+      --accent-soft: rgba(56, 183, 100, 0.18);
+      --card-border: #2d5e43;
+    }
+
+    body.level-mid {
+      --accent: #eab308;
+      --accent-soft: rgba(234, 179, 8, 0.18);
+      --card-border: #635322;
+    }
+
+    body.level-high {
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.18);
+      --card-border: #6b2b2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #182822 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: calc(18px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .location-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .location-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .suite-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .timestamp {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      background: #22332c;
+      color: var(--text);
+      border: 1px solid #324a40;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: #2b4037;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    select,
+    input.field-input {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    select:focus,
+    input.field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .cat-bar select {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .add-cat-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-cat-row input {
+      flex: 1;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.3s ease;
+    }
+
+    /* Wohnzimmer-Szene */
+    .scene-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(180deg, #2a241f 0%, #3a3129 68%, #5b3f2b 68%, #473020 100%);
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    body.is-twilight .scene-wrap {
+      background: linear-gradient(180deg, #2d232c 0%, #4d3238 68%, #593b29 68%, #422b1d 100%);
+    }
+
+    body.is-night .scene-wrap {
+      background: linear-gradient(180deg, #121824 0%, #1c2434 68%, #3c2a1e 68%, #291c14 100%);
+    }
+
+    .scene-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes catPurrCalm {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.6px); }
+    }
+
+    @keyframes catPurrAlert {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(1.8px); }
+    }
+
+    @keyframes tailGentle {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    @keyframes tailTense {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    @keyframes earTwitch {
+      0%, 88%, 100% { transform: rotate(0deg); }
+      93% { transform: rotate(-9deg); }
+      96% { transform: rotate(3deg); }
+    }
+
+    @keyframes lampGlow {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.34; }
+    }
+
+    #window-sky {
+      fill: #8db5cf;
+      transition: fill 0.4s ease;
+    }
+
+    body.is-twilight #window-sky {
+      fill: #df8a5c;
+    }
+
+    body.is-night #window-sky {
+      fill: #132238;
+    }
+
+    #window-moon,
+    #window-stars {
+      display: none;
+    }
+
+    body.is-night #window-moon,
+    body.is-night #window-stars {
+      display: block;
+    }
+
+    #lamp-halo {
+      animation: lampGlow 4s ease-in-out infinite;
+    }
+
+    #tabby-cat {
+      animation: catPurrCalm 2.8s ease-in-out infinite;
+    }
+
+    body.level-high #tabby-cat {
+      animation: catPurrAlert 3.6s ease-in-out infinite;
+    }
+
+    #tabby-tail {
+      transform-origin: 185px 158px;
+      animation: tailGentle 3.1s ease-in-out infinite;
+    }
+
+    body.level-high #tabby-tail {
+      animation: tailTense 2.2s ease-in-out infinite;
+    }
+
+    #tabby-ear-l {
+      transform-origin: 215px 104px;
+      animation: earTwitch 5.2s ease-in-out infinite;
+    }
+
+    .status-content {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .status-headline {
+      font-size: 1.16rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .status-reason {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .stat-pill {
+      background: #101915;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .stat-pill-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .stat-pill-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill-sub {
+      font-size: 0.7rem;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .info-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .info-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .info-badge.state-high {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .info-badge.state-mid {
+      background: rgba(234, 179, 8, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+    }
+
+    .info-badge.state-low {
+      background: rgba(56, 183, 100, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(56, 183, 100, 0.45);
+    }
+
+    .info-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    /* Gewichtseingabe & Historie */
+    .weight-form {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr auto;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .weight-form input {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 165px;
+      width: 100%;
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hist-chip {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #101915;
+      border: 1px solid #2c4037;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Symptom-Checker */
+    .context-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ctx-btn {
+      font-size: 0.73rem;
+      padding: 5px 7px;
+      border-radius: 9px;
+      background: #101915;
+      border: 1px solid #2c4037;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .ctx-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .symptom-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sym-btn {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #101915;
+      border: 1px solid #2c4037;
+      color: var(--text);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .sym-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .sym-btn.red-flag.selected {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .symptom-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .suspect-card {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .suspect-card.urg-high {
+      border-color: rgba(239, 68, 68, 0.7);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .suspect-card.urg-mid {
+      border-color: rgba(234, 179, 8, 0.6);
+    }
+
+    .suspect-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .suspect-desc {
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .suspect-action {
+      font-size: 0.76rem;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .hazard-risk-pill {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-extreme {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .pill-high {
+      background: rgba(234, 179, 8, 0.2);
+      color: #fde047;
+    }
+
+    .fact-text {
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .hazard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hazard-item {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hazard-item.risk-extreme { border-color: rgba(239, 68, 68, 0.65); }
+    .hazard-item.risk-high { border-color: rgba(234, 179, 8, 0.55); }
+
+    .hazard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .hazard-sym {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .weather-mini {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .disclaimer {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      padding: 0 6px;
+    }
+
+    .copyright-line {
+      display: block;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body class="level-low">
+  <main class="app">
+    <!-- Kopf & Katzenauswahl -->
+    <section class="header">
+      <div class="location-row">
+        <div>
+          <div class="location-title">
+            🐱 <span id="active-cat-title">Katze</span>
+            <span class="suite-tag">PurrClime · by Rocco</span>
+          </div>
+          <div class="timestamp">
+            <span id="timestamp">Lade Tageszeit…</span>
+            <span id="place-clock"> · Ortszeit: --:--:-- Uhr</span>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="share-btn" title="Link teilen oder kopieren">Teilen</button>
+          <button type="button" id="refresh-btn" title="Neu laden">↻</button>
+        </div>
+      </div>
+
+      <div class="cat-bar">
+        <select id="cat-select" aria-label="Katze auswählen"></select>
+        <button type="button" id="delete-cat-btn" title="Aktuelle Katze löschen">Löschen</button>
+      </div>
+
+      <form class="add-cat-row" id="add-cat-form">
+        <input type="text" class="field-input" id="new-cat-name" placeholder="Neue Katze anlegen (z. B. Hera, Loki, Weiß)…" />
+        <button type="submit">+ Katze</button>
+      </form>
+    </section>
+
+    <!-- Wohnzimmer-Szene mit getigerter Katze & Befinden -->
+    <section class="hero-card">
+      <div class="scene-wrap">
+        <svg viewBox="0 0 360 225" xmlns="http://www.w3.org/2000/svg">
+          <!-- Fenster im Hintergrund -->
+          <rect x="248" y="28" width="76" height="96" rx="4" fill="#3a2d24" stroke="#6d523e" stroke-width="3" />
+          <rect id="window-sky" x="252" y="32" width="68" height="88" rx="2" />
+
+          <!-- Mond & Sterne bei Nacht -->
+          <g id="window-stars">
+            <circle cx="266" cy="46" r="1.3" fill="#fef9c3" />
+            <circle cx="304" cy="42" r="1.1" fill="#fef9c3" />
+            <circle cx="294" cy="64" r="1.4" fill="#fef9c3" />
+          </g>
+          <g id="window-moon">
+            <circle cx="276" cy="54" r="8" fill="#f8fafc" />
+            <circle cx="279" cy="52" r="6.8" fill="#132238" />
+          </g>
+
+          <!-- Fenstersprossen & Vorhang -->
+          <line x1="286" y1="32" x2="286" y2="120" stroke="#5a4333" stroke-width="2.5" />
+          <line x1="252" y1="76" x2="320" y2="76" stroke="#5a4333" stroke-width="2.5" />
+          <rect x="242" y="24" width="12" height="104" rx="2" fill="#6b4b3e" opacity="0.85" />
+          <rect x="318" y="24" width="12" height="104" rx="2" fill="#6b4b3e" opacity="0.85" />
+
+          <!-- Bücherregal links -->
+          <rect x="24" y="34" width="64" height="94" rx="3" fill="#463226" stroke="#5e4434" stroke-width="2" />
+          <line x1="24" y1="66" x2="88" y2="66" stroke="#5e4434" stroke-width="2" />
+          <line x1="24" y1="98" x2="88" y2="98" stroke="#5e4434" stroke-width="2" />
+          <rect x="30" y="44" width="8" height="20" fill="#8f5b44" />
+          <rect x="40" y="47" width="9" height="17" fill="#5c7d67" />
+          <rect x="52" y="43" width="8" height="21" fill="#9c7a44" />
+          <rect x="32" y="76" width="10" height="20" fill="#6e7c94" />
+          <rect x="45" y="79" width="8" height="17" fill="#9c5c4b" />
+
+          <!-- Stehlampe mit Lichtschein -->
+          <ellipse id="lamp-halo" cx="132" cy="72" r="34" fill="#f6c96b" />
+          <line x1="132" y1="70" x2="132" y2="154" stroke="#8f785c" stroke-width="2.5" />
+          <polygon points="118,70 146,70 141,54 123,54" fill="#d9a657" />
+
+          <!-- Gemütlicher Wohnzimmersessel -->
+          <path d="M168 122 C168 104, 256 104, 256 122 L262 166 L162 166 Z" fill="#586963" />
+          <rect x="158" y="156" width="108" height="16" rx="5" fill="#6c7f78" />
+          <rect x="166" y="172" width="6" height="10" fill="#3a281d" />
+          <rect x="252" y="172" width="6" height="10" fill="#3a281d" />
+
+          <!-- Getigerte Katze auf dem Sessel -->
+          <g id="tabby-cat">
+            <!-- Getigerter Schwanz -->
+            <g id="tabby-tail">
+              <path d="M185 158 C162 156, 154 138, 164 125 C169 118, 177 122, 173 130 C168 139, 175 147, 190 149 Z" fill="#9c6b43" />
+              <path d="M169 144 Q165 142 162 145" fill="none" stroke="#543620" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M163 134 Q160 132 158 135" fill="none" stroke="#543620" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Getigerter Körper -->
+            <path d="M184 162 C182 138, 196 122, 218 122 C238 122, 248 138, 246 162 Z" fill="#a8744a" />
+            <!-- Tigerstreifen am Körper -->
+            <path d="M196 134 Q203 137 208 133" fill="none" stroke="#543620" stroke-width="2.3" stroke-linecap="round" />
+            <path d="M192 144 Q201 148 208 144" fill="none" stroke="#543620" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M190 154 Q200 158 209 154" fill="none" stroke="#543620" stroke-width="2.4" stroke-linecap="round" />
+
+            <!-- Pfoten vorn -->
+            <ellipse cx="212" cy="161" rx="8" ry="4.2" fill="#b88458" />
+            <ellipse cx="229" cy="161" rx="8" ry="4.2" fill="#b88458" />
+
+            <!-- Getigerter Katzenkopf -->
+            <circle cx="224" cy="112" r="18" fill="#a8744a" />
+            <!-- Stirnstreifen -->
+            <line x1="224" y1="96" x2="224" y2="104" stroke="#543620" stroke-width="2" stroke-linecap="round" />
+            <line x1="219" y1="97" x2="220" y2="104" stroke="#543620" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="229" y1="97" x2="228" y2="104" stroke="#543620" stroke-width="1.8" stroke-linecap="round" />
+
+            <!-- Ohren -->
+            <g id="tabby-ear-l">
+              <path d="M208 104 L210 85 L222 97 Z" fill="#96643c" />
+              <path d="M211 101 L212 90 L219 97 Z" fill="#dfa09b" opacity="0.75" />
+            </g>
+            <path d="M240 104 L238 85 L226 97 Z" fill="#96643c" />
+            <path d="M237 101 L236 90 L229 97 Z" fill="#dfa09b" opacity="0.75" />
+
+            <!-- Augen, Nase & Schnurrhaare -->
+            <circle cx="218" cy="111" r="2.8" fill="#e5cb5c" />
+            <circle cx="218" cy="111" r="1.4" fill="#1e2226" />
+            <circle cx="231" cy="111" r="2.8" fill="#e5cb5c" />
+            <circle cx="231" cy="111" r="1.4" fill="#1e2226" />
+            <polygon points="224.5,115 222,118 227,118" fill="#d99490" />
+            <path d="M220.5 120 Q224.5 122.5 228.5 120" fill="none" stroke="#3d2718" stroke-width="1.3" stroke-linecap="round" />
+
+            <line x1="202" y1="114" x2="213" y2="115" stroke="#ece6de" stroke-width="1" stroke-linecap="round" />
+            <line x1="202" y1="118" x2="213" y2="118" stroke="#ece6de" stroke-width="1" stroke-linecap="round" />
+            <line x1="236" y1="115" x2="247" y2="114" stroke="#ece6de" stroke-width="1" stroke-linecap="round" />
+            <line x1="236" y1="118" x2="247" y2="118" stroke="#ece6de" stroke-width="1" stroke-linecap="round" />
+          </g>
+
+          <!-- Futternapf & Wassernapf auf dem Boden -->
+          <ellipse cx="116" cy="182" rx="11" ry="4" fill="#7c8782" />
+          <ellipse cx="116" cy="181" rx="8" ry="2.6" fill="#9c6b43" />
+          <ellipse cx="138" cy="182" rx="10" ry="3.8" fill="#7c8782" />
+          <ellipse cx="138" cy="181" rx="7" ry="2.4" fill="#89bdd6" />
+        </svg>
+      </div>
+
+      <div class="status-content">
+        <div class="badge-row">
+          <span class="badge"><span class="dot"></span> <span id="wellbeing-badge">Befinden: Ausgeglichen</span></span>
+        </div>
+        <div class="status-headline" id="wellbeing-headline">Ruhige Stimmung &amp; stabiles Bild</div>
+        <div class="status-reason" id="wellbeing-reason">Wähle unten Symptome aus, um einen gezielten Verdacht und eine Dringlichkeits-Einschätzung zu erhalten.</div>
+
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <div class="stat-pill-label">Aktuelles Gewicht</div>
+            <div class="stat-pill-val" id="hero-weight">-- kg</div>
+            <div class="stat-pill-sub" id="hero-weight-trend">--</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-pill-label">Messungen</div>
+            <div class="stat-pill-val" id="hero-weight-count">0</div>
+            <div class="stat-pill-sub" id="hero-weight-date">--</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-pill-label">Tageszeit</div>
+            <div class="stat-pill-val" id="hero-daytime">Tag</div>
+            <div class="stat-pill-sub" id="hero-sym-count">0 Symptome</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gewichts-Historie & Chart -->
+    <section class="info-card">
+      <div class="info-head">
+        <span class="info-title">⚖️ Gewichts-Historie &amp; Verlauf</span>
+        <span class="info-badge" id="weight-trend-badge">Trend: --</span>
+      </div>
+
+      <form class="weight-form" id="weight-form">
+        <input type="number" step="0.01" min="0.2" max="25" class="field-input" id="weight-input" placeholder="kg (z. B. 4.8)" required />
+        <input type="date" class="field-input" id="weight-date-input" required />
+        <button type="submit">Speichern</button>
+      </form>
+
+      <div class="chart-box">
+        <canvas id="weightChart"></canvas>
+      </div>
+
+      <div class="history-chips" id="weight-history-chips"></div>
+    </section>
+
+    <!-- Interaktiver Symptom-Checker -->
+    <section class="info-card" id="symptom-section">
+      <div class="info-head">
+        <span class="info-title">🩺 Symptom-Auswahl &amp; Verdacht</span>
+        <span class="info-badge state-low" id="symptom-urgency-badge">Keine Auswahl</span>
+      </div>
+      <div class="info-note">Kategorie &amp; beobachtete Symptome antippen – die App nennt mögliche Verdachtsursachen und wie dringend Handeln ist:</div>
+
+      <div class="context-row" id="context-buttons">
+        <button type="button" class="ctx-btn active" data-ctx="general">Allgemein</button>
+        <button type="button" class="ctx-btn" data-ctx="food_change">Futterumstellung</button>
+        <button type="button" class="ctx-btn" data-ctx="senior">Senior / Kater</button>
+      </div>
+
+      <div class="symptom-grid" id="symptom-buttons"></div>
+
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" id="clear-symptoms-btn" style="padding: 4px 9px; font-size: 0.74rem;">Auswahl zurücksetzen</button>
+      </div>
+
+      <div class="symptom-results" id="symptom-results"></div>
+    </section>
+
+    <!-- Wusstest du schon? -->
+    <section class="info-card">
+      <div class="info-head">
+        <span class="info-title">💡 Wusstest du schon?</span>
+        <button type="button" id="next-fact-btn" style="padding: 3px 9px; font-size: 0.74rem;">Nächster Fakt ↻</button>
+      </div>
+      <div class="fact-text" id="cat-fact-text">Lade Katzenwissen…</div>
+    </section>
+
+    <!-- Saisonale Wohnungs- & Pflanzengefahren -->
+    <section class="info-card">
+      <div class="info-head">
+        <span class="info-title">🪴 Wohnung &amp; Giftiges (Monats-Check)</span>
+        <span class="info-badge" id="hazard-month-badge">Monat</span>
+      </div>
+      <div class="hazard-list" id="indoor-hazard-list"></div>
+    </section>
+
+    <!-- Persönlicher Notiz-Merker -->
+    <section class="info-card">
+      <div class="info-head">
+        <span class="info-title">📝 Notiz-Merker zur Katze</span>
+        <span class="info-badge" id="note-status">Gespeichert</span>
+      </div>
+      <input type="text" class="field-input" id="cat-note-input" placeholder="Z. B. Futtermenge, Medikament, Klogang oder Tierarzt-Notiz…" />
+      <div class="weather-mini">
+        <span id="mini-location">Ort: Wittingen</span>
+        <span id="mini-weather">Außen: -- °C · -- %</span>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      <span class="copyright-line">© 2026 Rocco Campagna · PurrClime · Alle Rechte vorbehalten.</span>
+      Hinweis: Orientierungshilfe für Haushalt und Beobachtung – ersetzt keine tierärztliche Untersuchung oder Diagnose. Bei akuten Notfällen sofort Tierarzt/Tierklinik kontaktieren.
+    </p>
+  </main>
+
+  <script>
+    /* Copyright (c) 2026 Rocco Campagna - Alle Rechte vorbehalten */
+    const CATS_STORAGE_KEY = "purrclime_cats_v1";
+    const ACTIVE_CAT_KEY = "purrclime_active_cat_v1";
+    const COORDS = { lat: 52.7286, lon: 10.7414, name: "Wittingen" };
+
+    const SYMPTOMS = [
+      { id: "lethargy", label: "Trägheit / Mattigkeit", redFlag: true },
+      { id: "no_eating", label: "Fressunlust (> 24 Std.)", redFlag: true },
+      { id: "vomiting_hair", label: "Erbrechen (Fell/Gras)" },
+      { id: "vomiting_freq", label: "Häufiges Erbrechen", redFlag: true },
+      { id: "diarrhea", label: "Durchfall / weicher Kot" },
+      { id: "food_change_issue", label: "Nach Futterumstellung" },
+      { id: "litter_strain", label: "Pressen auf dem Klo", redFlag: true },
+      { id: "sneezing", label: "Niesen / Schnupfen" },
+      { id: "eye_discharge", label: "Tränendes Auge" },
+      { id: "breathing", label: "Hecheln / Atemnot", redFlag: true },
+      { id: "pale_gums", label: "Blasses / rotes Zahnfleisch", redFlag: true },
+      { id: "claw_issue", label: "Krallenprobleme" },
+      { id: "limping", label: "Humpeln" },
+      { id: "scratching_ears", label: "Ohrenkratzen / Kopfschütteln" },
+      { id: "drooling", label: "Speicheln / Zittern", redFlag: true },
+      { id: "overgrooming", label: "Kahle Stellen / Putzen" },
+      { id: "drinking_more", label: "Trinkt viel mehr" },
+      { id: "weight_change", label: "Gewichtsänderung" }
+    ];
+
+    const CONDITIONS = [
+      {
+        name: "Harnwegsverschluss / Blasenentzündung",
+        symptoms: ["litter_strain", "lethargy", "vomiting_freq"],
+        urgency: "high",
+        urgencyLabel: "Notfall! Sofort Tierarzt",
+        desc: "Pressen auf dem Katzenklo ohne oder mit wenig Urinabsatz ist ein akuter Notfall – besonders bei Katern wegen Harnstau lebensgefährlich.",
+        action: "Sofort Tierarzt oder Tierklinik aufsuchen."
+      },
+      {
+        name: "Vergiftung oder Kreislauf-/Atemproblem",
+        symptoms: ["drooling", "breathing", "pale_gums", "vomiting_freq", "lethargy"],
+        urgency: "high",
+        urgencyLabel: "Notfall! Sofort Tierarzt",
+        desc: "Atemnot/Hecheln in Ruhe, blasses Zahnfleisch, Speicheln oder plötzliche Mattigkeit können auf Vergiftung (z. B. Lilien, Öle, Futter) oder Kreislaufprobleme hinweisen.",
+        action: "Ruhe bewahren, mögliche Giftquellen sichern und sofort tierärztlich abklären lassen."
+      },
+      {
+        name: "Futterumstellung oder Magen-Darm-Reizung",
+        symptoms: ["food_change_issue", "diarrhea", "vomiting_freq", "no_eating"],
+        urgency: "mid",
+        urgencyLabel: "Zeitnah abklären",
+        desc: "Zu schneller Futterwechsel, ungewohnte Sorten oder Magen-Darm-Infekte führen häufig zu weichem Kot, Blähungen oder Erbrechen.",
+        action: "Futter langsamer anmischen; bei anhaltendem Durchfall oder Futterverweigerung zum Tierarzt."
+      },
+      {
+        name: "Haarballen oder leichte Magenreizung",
+        symptoms: ["vomiting_hair"],
+        urgency: "low",
+        urgencyLabel: "Beobachten",
+        desc: "Gelegentliches Herauswürgen von Haaren bei ansonsten fittem Verhalten kommt bei Wohnungskatzen häufig vor.",
+        action: "Bürsten, Katzengras/Malzpaste anbieten und Appetit sowie Klogang beobachten."
+      },
+      {
+        name: "Atemwegs-/Augenreizung oder Infekt",
+        symptoms: ["sneezing", "eye_discharge", "no_eating"],
+        urgency: "mid",
+        urgencyLabel: "Zeitnah abklären",
+        desc: "Niesen, Nasenausfluss oder ein zugekniffenes, tränendes Auge deuten auf Atemwegsinfekt, Zugluft oder Fremdkörper/Hornhautreizung hin.",
+        action: "Zugluft vermeiden; bei gerötetem/zugekniffenem Auge oder Ausfluss zeitnah untersuchen lassen."
+      },
+      {
+        name: "Krallen-, Pfoten- oder Gelenkbeschwerde",
+        symptoms: ["claw_issue", "limping"],
+        urgency: "mid",
+        urgencyLabel: "Zeitnah abklären",
+        desc: "Eingerissene/eingewachsene Krallen, Pfotenverletzungen oder Gelenkschmerzen fallen durch Humpeln, Lecken oder Schonen auf.",
+        action: "Pfote und Krallen vorsichtig prüfen; bei Schwellung oder Schmerz tierärztlich behandeln lassen."
+      },
+      {
+        name: "Ohrenreizung, Hautthema oder Stress",
+        symptoms: ["scratching_ears", "overgrooming"],
+        urgency: "low",
+        urgencyLabel: "Abklären / Beobachten",
+        desc: "Ohrenkratzen spricht für Ohrmilben/Gehörgangsreizung, starkes Lecken oft für Stress, Allergie oder Hautreizung.",
+        action: "Nicht tief im Ohr reinigen; Haut und Verhalten beobachten und bei Bedarf tierärztlich abklären."
+      },
+      {
+        name: "Nieren-, Schilddrüsen- oder Stoffwechselthema",
+        symptoms: ["drinking_more", "weight_change", "no_eating", "lethargy"],
+        urgency: "mid",
+        urgencyLabel: "Tierarzt + Check",
+        desc: "Veränderter Durst und Gewichtsveränderungen sind typische Anzeichen, bei denen ein Blut- und Urincheck sinnvoll ist.",
+        action: "Gewichtsverlauf dokumentieren und beim Tierarzt Blutwerte prüfen lassen."
+      }
+    ];
+
+    const CAT_FACTS = [
+      "Wusstest du, dass Katzen beim Schnurren Frequenzen zwischen 25 und 150 Hz erzeugen? Diese Vibrationen wirken beruhigend und fördern Erholung und Geweberegeneration.",
+      "Wusstest du, dass Katzen keine Süße schmecken können? Ihnen fehlt der passende Rezeptor – dafür reagieren sie sehr fein auf Eiweiß- und Fettprofile.",
+      "Wusstest du, dass Hauskatzen rund 14 bis 18 Stunden am Tag ruhen oder dösen – oft in kurzen Phasen, aus denen sie blitzschnell aufmerksam werden?",
+      "Wusstest du, dass langsames Blinzeln („Katzenkuss“) bei Katzen ein Zeichen von Vertrauen und Entspannung ist?",
+      "Wusstest du, dass eine Futterumstellung bei empfindlichen Katzen am besten über 7 bis 10 Tage schrittweise erfolgt, um Durchfall und Mäkelei zu vermeiden?",
+      "Wusstest du, dass gekippte Fenster für Wohnungskatzen extrem gefährlich sind? Beim Hindurchschlüpfen können sie abrutschen und sich schwer einklemmen.",
+      "Wusstest du, dass mehr als 24 bis 36 Stunden ohne Futter besonders bei übergewichtigen Katzen gefährlich für die Leber werden können?"
+    ];
+
+    const INDOOR_HAZARDS = [
+      { name: "Lilien, Weihnachtsstern, Efeu & Dieffenbachie", months: [1,2,3,4,5,6,7,8,9,10,11,12], risk: "extreme", riskLabel: "Extrem", symptoms: "Speicheln, Erbrechen, Durchfall, Apathie, Nierenversagen (Lilien!)" },
+      { name: "Gekippte Fenster & ungesicherte Balkone", months: [1,2,3,4,5,6,7,8,9,10,11,12], risk: "extreme", riskLabel: "Extrem", symptoms: "Einklemmen im Spalt, Schock, Sturz- oder Lähmungsverletzungen" },
+      { name: "Ätherische Öle, Duftlampen & Putzmittel", months: [1,2,3,4,5,6,7,8,9,10,11,12], risk: "extreme", riskLabel: "Extrem", symptoms: "Speicheln, Taumeln, Atemnot oder Erbrechen nach Putzen" },
+      { name: "Geschenkband, Wolle & Haargummis", months: [1,2,3,4,5,6,7,8,9,10,11,12], risk: "high", riskLabel: "Hoch", symptoms: "Würgen, Erbrechen, Futterverweigerung (Darmverschluss-Gefahr)" }
+    ];
+
+    const MONTH_NAMES = ["", "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+    function getDefaultCats() {
+      return {
+        hera: {
+          id: "hera",
+          name: "Hera",
+          note: "",
+          weights: [
+            { date: "2026-10-15", kg: 4.65 },
+            { date: "2026-11-01", kg: 4.55 },
+            { date: "2026-11-18", kg: 4.45 },
+            { date: "2026-12-06", kg: 4.38 }
+          ]
+        },
+        loki: {
+          id: "loki",
+          name: "Loki",
+          note: "",
+          weights: [
+            { date: "2026-10-20", kg: 4.90 },
+            { date: "2026-11-10", kg: 4.95 },
+            { date: "2026-12-06", kg: 4.92 }
+          ]
+        },
+        weiss: {
+          id: "weiss",
+          name: "Weiß",
+          note: "",
+          weights: [
+            { date: "2026-10-25", kg: 5.10 },
+            { date: "2026-11-15", kg: 5.05 },
+            { date: "2026-12-06", kg: 5.00 }
+          ]
+        }
+      };
+    }
+
+    let cats = getDefaultCats();
+    try {
+      const saved = JSON.parse(localStorage.getItem(CATS_STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object" && Object.keys(saved).length > 0) {
+        cats = saved;
+      }
+    } catch (e) {}
+
+    let activeCatId = localStorage.getItem(ACTIVE_CAT_KEY) || Object.keys(cats)[0];
+    if (!cats[activeCatId]) activeCatId = Object.keys(cats)[0];
+
+    let selectedSymptoms = new Set();
+    let selectedContext = "general";
+    let weightChart = null;
+    let lastFactIndex = -1;
+    let currentTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin";
+
+    function saveCats() {
+      try {
+        localStorage.setItem(CATS_STORAGE_KEY, JSON.stringify(cats));
+        localStorage.setItem(ACTIVE_CAT_KEY, activeCatId);
+      } catch (e) {}
+    }
+
+    function getActiveCat() {
+      return cats[activeCatId] || Object.values(cats)[0];
+    }
+
+    function getTimeInfo() {
+      const now = new Date();
+      try {
+        const parts = new Intl.DateTimeFormat("de-DE", {
+          timeZone: currentTimezone,
+          month: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+        const map = {};
+        for (const p of parts) {
+          if (p.type !== "literal") map[p.type] = p.value;
+        }
+        const hour = parseInt(map.hour, 10) % 24;
+        const month = parseInt(map.month, 10);
+        return {
+          hhmm: `${String(hour).padStart(2, "0")}:${map.minute}`,
+          hhmmss: `${String(hour).padStart(2, "0")}:${map.minute}:${map.second}`,
+          hour,
+          month
+        };
+      } catch (e) {
+        return {
+          hhmm: now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
+          hhmmss: now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          hour: now.getHours(),
+          month: now.getMonth() + 1
+        };
+      }
+    }
+
+    function updateTimeOfDayVisuals() {
+      const info = getTimeInfo();
+      document.getElementById("place-clock").textContent = ` · Ortszeit: ${info.hhmmss} Uhr`;
+      document.getElementById("timestamp").textContent = `Stand: ${info.hhmm} Uhr`;
+
+      const isNight = info.hour >= 20 || info.hour < 6;
+      const isTwilight = !isNight && ((info.hour >= 6 && info.hour < 8) || (info.hour >= 17 && info.hour < 20));
+      document.body.classList.toggle("is-night", isNight);
+      document.body.classList.toggle("is-twilight", isTwilight);
+      document.getElementById("hero-daytime").textContent = isNight ? "Nacht" : isTwilight ? "Dämmerung" : "Tag";
+    }
+
+    setInterval(updateTimeOfDayVisuals, 1000);
+    updateTimeOfDayVisuals();
+
+    function renderCatSelector() {
+      const select = document.getElementById("cat-select");
+      select.innerHTML = Object.values(cats)
+        .map((c) => `<option value="${c.id}"${c.id === activeCatId ? " selected" : ""}>${c.name}</option>`)
+        .join("");
+
+      const cat = getActiveCat();
+      document.getElementById("active-cat-title").textContent = cat.name;
+      document.getElementById("cat-note-input").value = cat.note || "";
+    }
+
+    document.getElementById("cat-select").addEventListener("change", (e) => {
+      activeCatId = e.target.value;
+      saveCats();
+      refreshAll();
+    });
+
+    document.getElementById("add-cat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("new-cat-name");
+      const name = input.value.trim();
+      if (!name) return;
+      const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${Date.now().toString().slice(-4)}`;
+      cats[id] = {
+        id,
+        name,
+        note: "",
+        weights: [{ date: new Date().toISOString().slice(0, 10), kg: 4.5 }]
+      };
+      activeCatId = id;
+      input.value = "";
+      saveCats();
+      refreshAll();
+    });
+
+    document.getElementById("delete-cat-btn").addEventListener("click", () => {
+      const keys = Object.keys(cats);
+      if (keys.length <= 1) {
+        alert("Mindestens eine Katze muss erhalten bleiben.");
+        return;
+      }
+      delete cats[activeCatId];
+      activeCatId = Object.keys(cats)[0];
+      saveCats();
+      refreshAll();
+    });
+
+    function computeWeightSummary(weights) {
+      const sorted = [...(weights || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (sorted.length === 0) {
+        return {
+          sorted,
+          latestKg: null,
+          latestDate: "--",
+          trendLabel: "Keine Daten",
+          diffText: "--"
+        };
+      }
+      const latest = sorted[sorted.length - 1];
+      let trendLabel = "Basiswert";
+      let diffText = "1. Eintrag";
+      if (sorted.length >= 2) {
+        const prev = sorted[sorted.length - 2];
+        const diff = latest.kg - prev.kg;
+        const sign = diff > 0 ? "+" : "";
+        diffText = `${sign}${diff.toFixed(2)} kg`;
+        if (Math.abs(diff) < 0.04) trendLabel = "Stabil";
+        else if (diff > 0) trendLabel = "Zunahme";
+        else trendLabel = "Abnahme";
+      }
+      return {
+        sorted,
+        latestKg: latest.kg,
+        latestDate: latest.date,
+        trendLabel,
+        diffText
+      };
+    }
+
+    function renderWeightSection() {
+      const cat = getActiveCat();
+      const summary = computeWeightSummary(cat.weights);
+
+      document.getElementById("hero-weight").textContent = summary.latestKg != null ? `${summary.latestKg.toFixed(2)} kg` : "-- kg";
+      document.getElementById("hero-weight-trend").textContent = `${summary.trendLabel} (${summary.diffText})`;
+      document.getElementById("hero-weight-count").textContent = String(summary.sorted.length);
+      document.getElementById("hero-weight-date").textContent = summary.latestDate;
+      document.getElementById("weight-trend-badge").textContent = `Trend: ${summary.trendLabel}`;
+
+      if (!document.getElementById("weight-date-input").value) {
+        document.getElementById("weight-date-input").value = new Date().toISOString().slice(0, 10);
+      }
+
+      const chipsEl = document.getElementById("weight-history-chips");
+      chipsEl.innerHTML = summary.sorted
+        .slice(-5)
+        .reverse()
+        .map((w) => `<span class="hist-chip">${w.date}: <strong>${Number(w.kg).toFixed(2)} kg</strong></span>`)
+        .join("");
+
+      const canvas = document.getElementById("weightChart");
+      if (!canvas || typeof Chart === "undefined") return;
+
+      const labels = summary.sorted.map((w) => w.date.slice(5));
+      const values = summary.sorted.map((w) => Number(w.kg));
+      const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#38b764";
+      const muted = getComputedStyle(document.body).getPropertyValue("--muted").trim() || "#9eb2a8";
+
+      if (!weightChart) {
+        weightChart = new Chart(canvas.getContext("2d"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [{
+              label: `${cat.name} (kg)`,
+              data: values,
+              borderColor: accent,
+              backgroundColor: "rgba(56, 183, 100, 0.12)",
+              borderWidth: 2.2,
+              tension: 0.25,
+              pointRadius: 3.5,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: muted }, grid: { display: false } },
+              y: {
+                ticks: {
+                  color: muted,
+                  callback: (v) => `${Number(v).toFixed(1)} kg`
+                },
+                grid: { color: "rgba(158, 178, 168, 0.12)" }
+              }
+            }
+          }
+        });
+      } else {
+        weightChart.data.labels = labels;
+        weightChart.data.datasets[0].data = values;
+        weightChart.data.datasets[0].label = `${cat.name} (kg)`;
+        weightChart.data.datasets[0].borderColor = accent;
+        weightChart.update();
+      }
+    }
+
+    document.getElementById("weight-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const kgVal = parseFloat(document.getElementById("weight-input").value);
+      const dateVal = document.getElementById("weight-date-input").value;
+      if (!Number.isFinite(kgVal) || kgVal <= 0 || !dateVal) return;
+
+      const cat = getActiveCat();
+      const idx = cat.weights.findIndex((item) => item.date === dateVal);
+      if (idx >= 0) cat.weights[idx] = { date: dateVal, kg: kgVal };
+      else cat.weights.push({ date: dateVal, kg: kgVal });
+
+      document.getElementById("weight-input").value = "";
+      saveCats();
+      renderWeightSection();
+    });
+
+    document.querySelectorAll(".ctx-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedContext = btn.getAttribute("data-ctx") || "general";
+        document.querySelectorAll(".ctx-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        evaluateSymptoms();
+      });
+    });
+
+    function renderSymptomButtons() {
+      const container = document.getElementById("symptom-buttons");
+      container.innerHTML = SYMPTOMS.map((s) => {
+        const isSel = selectedSymptoms.has(s.id);
+        const cls = `sym-btn${s.redFlag ? " red-flag" : ""}${isSel ? " selected" : ""}`;
+        return `<button type="button" class="${cls}" data-sym="${s.id}">${s.label}</button>`;
+      }).join("");
+
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-sym");
+          if (selectedSymptoms.has(id)) selectedSymptoms.delete(id);
+          else selectedSymptoms.add(id);
+          renderSymptomButtons();
+          evaluateSymptoms();
+        });
+      });
+    }
+
+    function applyWellbeingLevel(level, badgeText, headline, reason) {
+      document.body.classList.remove("level-low", "level-mid", "level-high");
+      document.body.classList.add(`level-${level}`);
+      document.getElementById("wellbeing-badge").textContent = badgeText;
+      document.getElementById("wellbeing-headline").textContent = headline;
+      document.getElementById("wellbeing-reason").textContent = reason;
+      renderWeightSection();
+    }
+
+    function evaluateSymptoms() {
+      const cat = getActiveCat();
+      const resultsEl = document.getElementById("symptom-results");
+      const badgeEl = document.getElementById("symptom-urgency-badge");
+      document.getElementById("hero-sym-count").textContent = `${selectedSymptoms.size} Symptome`;
+
+      const effectiveSet = new Set(selectedSymptoms);
+      if (selectedContext === "food_change" && effectiveSet.size === 0) {
+        effectiveSet.add("food_change_issue");
+      }
+
+      if (effectiveSet.size === 0) {
+        badgeEl.textContent = "Keine Auswahl";
+        badgeEl.className = "info-badge state-low";
+        applyWellbeingLevel(
+          "low",
+          `Befinden: Ausgeglichen (${cat.name})`,
+          `${cat.name} wirkt unauffällig`,
+          "Keine Symptome ausgewählt. Wähle oben Symptome aus, um mögliche Verdachtsursachen zu prüfen."
+        );
+        resultsEl.innerHTML = `
+          <div class="suspect-card">
+            <div class="suspect-top"><span>Kein Symptom ausgewählt</span></div>
+            <div class="suspect-desc">Tippe ein oder mehrere Symptome an (z. B. Trägheit, Fressunlust, Pressen auf dem Klo, Erbrechen oder Krallenprobleme).</div>
+          </div>
+        `;
+        return;
+      }
+
+      const scored = CONDITIONS.map((cond) => {
+        const matches = cond.symptoms.filter((s) => effectiveSet.has(s));
+        let bonus = 0;
+        if (selectedContext === "food_change" && cond.symptoms.includes("food_change_issue")) bonus += 1;
+        if (selectedContext === "senior" && (cond.symptoms.includes("drinking_more") || cond.symptoms.includes("litter_strain") || cond.symptoms.includes("claw_issue"))) bonus += 1;
+        return { ...cond, matchCount: matches.length + bonus, rawMatches: matches.length };
+      })
+        .filter((c) => c.rawMatches > 0 || (selectedContext === "food_change" && c.symptoms.includes("food_change_issue")))
+        .sort((a, b) => {
+          const urgWeight = { high: 3, mid: 2, low: 1 };
+          if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+          return urgWeight[b.urgency] - urgWeight[a.urgency];
+        });
+
+      const hasRedFlag = SYMPTOMS.some((s) => s.redFlag && effectiveSet.has(s.id));
+      const topUrgency = hasRedFlag || (scored[0] && scored[0].urgency === "high")
+        ? "high"
+        : scored[0] && scored[0].urgency === "mid"
+          ? "mid"
+          : "low";
+
+      if (topUrgency === "high") {
+        badgeEl.textContent = "Notfall prüfen!";
+        badgeEl.className = "info-badge state-high";
+        applyWellbeingLevel(
+          "high",
+          `Befinden: Kritisch (${cat.name})`,
+          `Warnzeichen bei ${cat.name} erkannt`,
+          `Hauptverdacht: ${scored[0] ? scored[0].name : "Akute Abklärung"} – Dringlichkeit bitte sofort tierärztlich prüfen.`
+        );
+      } else if (topUrgency === "mid") {
+        badgeEl.textContent = "Zeitnah abklären";
+        badgeEl.className = "info-badge state-mid";
+        applyWellbeingLevel(
+          "mid",
+          `Befinden: Aufmerksam (${cat.name})`,
+          `${cat.name} genau beobachten`,
+          `Naheliegender Verdacht: ${scored[0] ? scored[0].name : "Abklärung sinnvoll"}.`
+        );
+      } else {
+        badgeEl.textContent = "Beobachten";
+        badgeEl.className = "info-badge state-low";
+        applyWellbeingLevel(
+          "low",
+          `Befinden: Beobachten (${cat.name})`,
+          `Leichte Auffälligkeit bei ${cat.name}`,
+          `Möglicher Verdacht: ${scored[0] ? scored[0].name : "Leichte Reizung"}.`
+        );
+      }
+
+      resultsEl.innerHTML = scored.slice(0, 3).map((item) => {
+        const cardCls = item.urgency === "high" ? "suspect-card urg-high" : item.urgency === "mid" ? "suspect-card urg-mid" : "suspect-card";
+        const pillCls = item.urgency === "high" ? "hazard-risk-pill pill-extreme" : item.urgency === "mid" ? "hazard-risk-pill pill-high" : "info-badge state-low";
+        return `
+          <div class="${cardCls}">
+            <div class="suspect-top">
+              <span>Verdacht: ${item.name}</span>
+              <span class="${pillCls}">${item.urgencyLabel}</span>
+            </div>
+            <div class="suspect-desc">${item.desc}</div>
+            <div class="suspect-action"><strong>Hinweis:</strong> ${item.action}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("clear-symptoms-btn").addEventListener("click", () => {
+      selectedSymptoms.clear();
+      renderSymptomButtons();
+      evaluateSymptoms();
+    });
+
+    function showRandomFact() {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * CAT_FACTS.length);
+      } while (idx === lastFactIndex && CAT_FACTS.length > 1);
+      lastFactIndex = idx;
+      document.getElementById("cat-fact-text").textContent = CAT_FACTS[idx];
+    }
+
+    document.getElementById("next-fact-btn").addEventListener("click", showRandomFact);
+
+    function renderHazards() {
+      const month = getTimeInfo().month;
+      document.getElementById("hazard-month-badge").textContent = MONTH_NAMES[month] || "";
+      const listEl = document.getElementById("indoor-hazard-list");
+      const matches = INDOOR_HAZARDS.filter((h) => h.months.includes(month));
+      listEl.innerHTML = matches.map((h) => {
+        const itemClass = h.risk === "extreme" ? "hazard-item risk-extreme" : "hazard-item risk-high";
+        const pillClass = h.risk === "extreme" ? "hazard-risk-pill pill-extreme" : "hazard-risk-pill pill-high";
+        return `
+          <div class="${itemClass}">
+            <div class="hazard-top">
+              <span>${h.name}</span>
+              <span class="${pillClass}">${h.riskLabel}</span>
+            </div>
+            <div class="hazard-sym">Symptome: ${h.symptoms}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const noteInput = document.getElementById("cat-note-input");
+    const noteStatus = document.getElementById("note-status");
+    noteInput.addEventListener("input", () => {
+      const cat = getActiveCat();
+      cat.note = noteInput.value;
+      saveCats();
+      noteStatus.textContent = "Gespeichert";
+    });
+
+    async function loadBackgroundWeather() {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${COORDS.lat}&longitude=${COORDS.lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.timezone) currentTimezone = data.timezone;
+        const t = Number(data.current.temperature_2m).toFixed(1);
+        const h = Number(data.current.relative_humidity_2m).toFixed(0);
+        document.getElementById("mini-location").textContent = `Ort: ${COORDS.name}`;
+        document.getElementById("mini-weather").textContent = `Außen: ${t} °C · ${h} % Luftfeuchte`;
+      } catch (e) {}
+    }
+
+    document.getElementById("share-btn").addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "PurrClime", url });
+          return;
+        }
+      } catch (e) {}
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(url);
+          alert("Link kopiert.");
+          return;
+        }
+      } catch (e) {}
+      alert(url);
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      updateTimeOfDayVisuals();
+      loadBackgroundWeather();
+      refreshAll();
+    });
+
+    function refreshAll() {
+      renderCatSelector();
+      renderWeightSection();
+      renderSymptomButtons();
+      evaluateSymptoms();
+    }
+
+    showRandomFact();
+    renderHazards();
+    refreshAll();
+    loadBackgroundWeather();
+  </script>
+</body>
+</html>
