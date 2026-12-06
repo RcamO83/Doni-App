@@ -1,5 +1,5 @@
 <!--
-  PurrClime · Steckbrief, reaktive SVG-Katze, Gewichtshistorie, Impfung & Wurmkur, Arzttermine & Kosten (inkl. PDF), Schmerzgesicht (FGS), Symptom-Check, Katzenversicherung (Upload + Deckungs-Check), auf-/zuklappbare Bereiche, Backup/Restore & Katzenwissen
+  PurrClime · Steckbrief, reaktive SVG-Katze, Jahres-Gesundheitsbudget, Gewichtshistorie, Impfung & Wurmkur, Arzttermine & Kosten (inkl. PDF), Schmerzgesicht (FGS), Symptom-Check, Katzenversicherung (Upload + Deckungs-Check), auf-/zuklappbare Bereiche, Backup/Restore & Katzenwissen
   Teil der Suite von Rocco Campagna (wie Meppy-App & WoofClime).
   Copyright (c) 2026 Rocco Campagna. Alle Rechte vorbehalten.
 -->
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PurrClime" />
-  <title>PurrClime · Steckbrief, Befinden, Gewicht, Termine, Kosten, Versicherung &amp; Schmerzgesicht</title>
+  <title>PurrClime · Steckbrief, Befinden, Budget, Gewicht, Termine, Kosten, Versicherung &amp; Schmerzgesicht</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
@@ -573,6 +573,87 @@
       display: inline-block;
     }
 
+    /* Jahres-Gesundheitsbudget */
+    .budget-setup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 7px;
+      align-items: end;
+    }
+
+    .budget-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .budget-kpi {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 11px;
+      padding: 8px 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-kpi-lbl {
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+
+    .budget-kpi-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .budget-bar-wrap {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .budget-bar-fill.warn {
+      background: #eab308;
+    }
+
+    .budget-bar-fill.over {
+      background: #ef4444;
+    }
+
+    .budget-breakdown {
+      background: #101915;
+      border: 1px solid #2c4037;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .budget-line strong {
+      color: var(--text);
+    }
+
     .ins-box {
       background: #101915;
       border: 1px solid #2c4037;
@@ -1050,6 +1131,11 @@
 
         <div class="stats-strip">
           <div class="stat-pill">
+            <div class="stat-pill-label">Restbudget / J.</div>
+            <div class="stat-pill-val" id="hero-budget-left">-- €</div>
+            <div class="stat-pill-sub" id="hero-budget-sub">Jahresbudget</div>
+          </div>
+          <div class="stat-pill">
             <div class="stat-pill-label">Aktuelles Gewicht</div>
             <div class="stat-pill-val" id="hero-weight">-- kg</div>
             <div class="stat-pill-sub" id="hero-weight-trend">--</div>
@@ -1058,11 +1144,6 @@
             <div class="stat-pill-label">Schmerzgesicht</div>
             <div class="stat-pill-val" id="hero-fgs-score">0 / 10</div>
             <div class="stat-pill-sub" id="hero-fgs-label">Normal</div>
-          </div>
-          <div class="stat-pill">
-            <div class="stat-pill-label">Versicherung</div>
-            <div class="stat-pill-val" id="hero-ins-status">Keine</div>
-            <div class="stat-pill-sub" id="hero-ins-sub">Police hinterlegen</div>
           </div>
         </div>
       </div>
@@ -1126,8 +1207,67 @@
       </div>
     </details>
 
-    <!-- 2. Katzenversicherung & Deckungs-Check -->
-    <details class="info-card" id="insurance-section" open>
+    <!-- 2. Jährliches Gesundheitsbudget -->
+    <details class="info-card" id="budget-section" open>
+      <summary class="info-head">
+        <span class="summary-left"><span class="chevron">▸</span><span class="info-title">💰 Jährliches Gesundheitsbudget</span></span>
+        <span class="info-badge state-low" id="budget-badge">0,00 € frei</span>
+      </summary>
+      <div class="details-body">
+        <form class="budget-setup-row" id="budget-form">
+          <div class="profile-field">
+            <span class="profile-label">Budgetjahr</span>
+            <input type="number" min="2020" max="2035" class="field-input" id="budget-year-input" required />
+          </div>
+          <div class="profile-field">
+            <span class="profile-label">Jahresbudget (€)</span>
+            <input type="number" step="10" min="0" class="field-input" id="budget-limit-input" placeholder="z. B. 500" required />
+          </div>
+          <button type="submit">Setzen</button>
+        </form>
+
+        <div class="budget-kpis">
+          <div class="budget-kpi">
+            <div class="budget-kpi-lbl">Jahrestopf</div>
+            <div class="budget-kpi-val" id="budget-limit-display">500,00 €</div>
+          </div>
+          <div class="budget-kpi">
+            <div class="budget-kpi-lbl">Verbraucht</div>
+            <div class="budget-kpi-val" id="budget-spent-display">0,00 €</div>
+          </div>
+          <div class="budget-kpi">
+            <div class="budget-kpi-lbl">Noch drin</div>
+            <div class="budget-kpi-val" id="budget-left-display">500,00 €</div>
+          </div>
+        </div>
+
+        <div class="budget-bar-wrap" aria-hidden="true">
+          <div class="budget-bar-fill" id="budget-bar-fill"></div>
+        </div>
+
+        <div class="budget-breakdown">
+          <div class="budget-line">
+            <span>Tierarztkosten im gewählten Jahr (inkl. offener Posten)</span>
+            <strong id="budget-year-appts">0,00 €</strong>
+          </div>
+          <div class="budget-line">
+            <span>Zusätzliche Fix-/Vorsorgekosten (Impfung/Wurmkur/Medis)</span>
+            <strong id="budget-extra-display">0,00 €</strong>
+          </div>
+        </div>
+
+        <form class="budget-setup-row" id="budget-extra-form">
+          <div class="profile-field" style="grid-column: span 2;">
+            <span class="profile-label">Zusätzliche Gesundheitskosten im Jahr (€, z. B. Vorsorge/Futter/Medis)</span>
+            <input type="number" step="1" min="0" class="field-input" id="budget-extra-input" placeholder="0" />
+          </div>
+          <button type="submit">Übernehmen</button>
+        </form>
+      </div>
+    </details>
+
+    <!-- 3. Katzenversicherung & Deckungs-Check -->
+    <details class="info-card" id="insurance-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🛡️ Katzenversicherung &amp; Deckungs-Check</span></span>
         <span class="info-badge" id="ins-badge">Nicht hinterlegt</span>
@@ -1193,7 +1333,7 @@
       </div>
     </details>
 
-    <!-- 3. Schmerzgesicht-Check -->
+    <!-- 4. Schmerzgesicht-Check -->
     <details class="info-card" id="fgs-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">😿 Schmerzgesicht-Check (FGS)</span></span>
@@ -1213,7 +1353,7 @@
       </div>
     </details>
 
-    <!-- 4. Tierarzttermin-Planer & Kosten + PDF -->
+    <!-- 5. Tierarzttermin-Planer & Kosten + PDF -->
     <details class="info-card" id="appointments-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">📅 Tierarzttermin-Planer &amp; Kosten</span></span>
@@ -1254,7 +1394,7 @@
       </div>
     </details>
 
-    <!-- 5. Impfung & Wurmkur -->
+    <!-- 6. Impfung & Wurmkur -->
     <details class="info-card" id="care-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">💉 Impfung &amp; Wurmkur (Erinnerung)</span></span>
@@ -1299,7 +1439,7 @@
       </div>
     </details>
 
-    <!-- 6. Gewichts-Historie & Chart -->
+    <!-- 7. Gewichts-Historie & Chart -->
     <details class="info-card" id="weight-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">⚖️ Gewichts-Historie &amp; Verlauf</span></span>
@@ -1319,7 +1459,7 @@
       </div>
     </details>
 
-    <!-- 7. Interaktiver Symptom-Checker -->
+    <!-- 8. Interaktiver Symptom-Checker -->
     <details class="info-card" id="symptom-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🩺 Symptom-Auswahl &amp; Verdacht</span></span>
@@ -1340,7 +1480,7 @@
       </div>
     </details>
 
-    <!-- 8. Wusstest du schon? -->
+    <!-- 9. Wusstest du schon? -->
     <details class="info-card" id="fact-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">💡 Wusstest du schon?</span></span>
@@ -1354,7 +1494,7 @@
       </div>
     </details>
 
-    <!-- 9. Saisonale Wohnungs- & Pflanzengefahren -->
+    <!-- 10. Saisonale Wohnungs- & Pflanzengefahren -->
     <details class="info-card" id="hazard-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">🪴 Wohnung &amp; Giftiges (Monats-Check)</span></span>
@@ -1365,7 +1505,7 @@
       </div>
     </details>
 
-    <!-- 10. Persönlicher Notiz-Merker -->
+    <!-- 11. Persönlicher Notiz-Merker -->
     <details class="info-card" id="note-section">
       <summary class="info-head">
         <span class="summary-left"><span class="chevron">▸</span><span class="info-title">📝 Notiz-Merker zur Katze</span></span>
@@ -1388,8 +1528,8 @@
 
   <script>
     /* Copyright (c) 2026 Rocco Campagna - Alle Rechte vorbehalten */
-    const CATS_STORAGE_KEY = "purrclime_cats_v10";
-    const ACTIVE_CAT_KEY = "purrclime_active_cat_v10";
+    const CATS_STORAGE_KEY = "purrclime_cats_v11";
+    const ACTIVE_CAT_KEY = "purrclime_active_cat_v11";
     const COORDS = { lat: 52.7286, lon: 10.7414, name: "Wittingen" };
 
     const COAT_PALETTES = {
@@ -1531,6 +1671,16 @@
       return d;
     }
 
+    function normalizeBudget(b) {
+      const safe = b && typeof b === "object" ? b : {};
+      const curYear = new Date().getFullYear();
+      return {
+        year: safe.year ? Number(safe.year) : curYear,
+        annualLimit: safe.annualLimit != null && safe.annualLimit !== "" ? Math.max(0, Number(safe.annualLimit)) : 500,
+        extraSpent: safe.extraSpent != null && safe.extraSpent !== "" ? Math.max(0, Number(safe.extraSpent)) : 0
+      };
+    }
+
     function normalizeProfile(prof) {
       const p = prof && typeof prof === "object" ? prof : {};
       const coat = COAT_PALETTES[p.coat] ? p.coat : "tabby_brown";
@@ -1585,6 +1735,7 @@
         name: safeV.name || k,
         note: safeV.note || "",
         profile: normalizeProfile(safeV.profile),
+        budget: normalizeBudget(safeV.budget),
         insurance: normalizeInsurance(safeV.insurance),
         fgs: normalizeFgs(safeV.fgs),
         vax: safeV.vax || { lastDate: "", intervalMonths: 12 },
@@ -1601,6 +1752,7 @@
           name: "Hera",
           note: "",
           profile: normalizeProfile({ coat: "tabby_brown", furLength: "short", breed: "EKH", sex: "Kätzin (kastriert)", birthYear: 2024, targetKg: 4.20 }),
+          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0 }),
           insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2026-04-12", intervalMonths: 12 },
@@ -1620,6 +1772,7 @@
           name: "Loki",
           note: "",
           profile: normalizeProfile({ coat: "black", furLength: "short", breed: "EKH", sex: "Kater (kastriert)", birthYear: 2024, targetKg: 4.90 }),
+          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0 }),
           insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2026-02-20", intervalMonths: 12 },
@@ -1636,6 +1789,7 @@
           name: "Weiß",
           note: "",
           profile: normalizeProfile({ coat: "white", furLength: "short", breed: "EKH", sex: "Kater (kastriert)", birthYear: 2022, targetKg: 5.00 }),
+          budget: normalizeBudget({ year: 2026, annualLimit: 500, extraSpent: 0 }),
           insurance: normalizeInsurance({}),
           fgs: defaultFgs(),
           vax: { lastDate: "2025-12-15", intervalMonths: 12 },
@@ -1693,6 +1847,81 @@
       document.querySelectorAll("details.info-card").forEach((d) => { d.open = false; });
     });
 
+    /* Jährliches Gesundheitsbudget */
+    function renderBudgetSection() {
+      const cat = getActiveCat();
+      cat.budget = normalizeBudget(cat.budget);
+      const b = cat.budget;
+
+      const yearPrefix = `${b.year}-`;
+      const yearApptSpent = (cat.appointments || [])
+        .filter((a) => String(a.date || "").startsWith(yearPrefix))
+        .reduce((acc, a) => acc + Number(a.cost || 0), 0);
+
+      const extraSpent = Number(b.extraSpent || 0);
+      const totalSpent = yearApptSpent + extraSpent;
+      const limit = Number(b.annualLimit || 0);
+      const remaining = limit - totalSpent;
+      const pctUsed = limit > 0 ? Math.min(100, (totalSpent / limit) * 100) : (totalSpent > 0 ? 100 : 0);
+
+      document.getElementById("budget-year-input").value = b.year;
+      document.getElementById("budget-limit-input").value = limit;
+      document.getElementById("budget-extra-input").value = extraSpent;
+
+      document.getElementById("budget-limit-display").textContent = formatEur(limit);
+      document.getElementById("budget-spent-display").textContent = formatEur(totalSpent);
+      document.getElementById("budget-left-display").textContent = formatEur(remaining);
+      document.getElementById("budget-year-appts").textContent = formatEur(yearApptSpent);
+      document.getElementById("budget-extra-display").textContent = formatEur(extraSpent);
+
+      document.getElementById("hero-budget-left").textContent = formatEur(remaining);
+      document.getElementById("hero-budget-sub").textContent = `von ${formatEur(limit)} (${b.year})`;
+
+      const badge = document.getElementById("budget-badge");
+      const fill = document.getElementById("budget-bar-fill");
+      fill.style.width = `${pctUsed.toFixed(1)}%`;
+      fill.classList.remove("warn", "over");
+
+      if (remaining < 0) {
+        badge.textContent = `${formatEur(Math.abs(remaining))} überzogen`;
+        badge.className = "info-badge state-high";
+        fill.classList.add("over");
+        document.getElementById("budget-left-display").style.color = "#fca5a5";
+      } else if (limit > 0 && remaining <= limit * 0.2) {
+        badge.textContent = `${formatEur(remaining)} frei (knapp)`;
+        badge.className = "info-badge state-mid";
+        fill.classList.add("warn");
+        document.getElementById("budget-left-display").style.color = "#fde047";
+      } else {
+        badge.textContent = `${formatEur(remaining)} frei`;
+        badge.className = "info-badge state-low";
+        document.getElementById("budget-left-display").style.color = "#86efac";
+      }
+    }
+
+    document.getElementById("budget-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = getActiveCat();
+      cat.budget = normalizeBudget({
+        ...cat.budget,
+        year: parseInt(document.getElementById("budget-year-input").value, 10) || new Date().getFullYear(),
+        annualLimit: parseFloat(document.getElementById("budget-limit-input").value) || 0
+      });
+      saveCats();
+      renderBudgetSection();
+    });
+
+    document.getElementById("budget-extra-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = getActiveCat();
+      cat.budget = normalizeBudget({
+        ...cat.budget,
+        extraSpent: parseFloat(document.getElementById("budget-extra-input").value) || 0
+      });
+      saveCats();
+      renderBudgetSection();
+    });
+
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1723,7 +1952,6 @@
       window.open(dataUrl, "_blank", "noopener");
     }
 
-    /* Sofortiges Feedback bei Dateiauswahl für Versicherungsschein */
     document.getElementById("ins-doc-file").addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (f) {
@@ -1740,9 +1968,6 @@
       const badge = document.getElementById("ins-badge");
       badge.textContent = hasPolicyInfo ? (ins.provider || "Hinterlegt") : "Nicht hinterlegt";
       badge.className = hasPolicyInfo ? "info-badge state-low" : "info-badge";
-
-      document.getElementById("hero-ins-status").textContent = hasPolicyInfo ? "Aktiv" : "Keine";
-      document.getElementById("hero-ins-sub").textContent = ins.provider ? ins.provider.slice(0, 16) : (ins.docName ? "Police da" : "Police fehlt");
 
       document.getElementById("ins-provider").value = ins.provider || "";
       document.getElementById("ins-tariff").value = ins.tariff || "";
@@ -2243,6 +2468,7 @@
         cat.appointments = cat.appointments.filter((x) => x.id !== btn.getAttribute("data-del-aid"));
         saveCats();
         renderAppointmentsSection();
+        renderBudgetSection();
       }));
     }
 
@@ -2274,6 +2500,7 @@
       document.getElementById("appt-clinic").value = "";
       pdfInput.value = "";
       renderAppointmentsSection();
+      renderBudgetSection();
     });
 
     function getTimeInfo() {
@@ -2336,6 +2563,7 @@
         name,
         note: "",
         profile: normalizeProfile({ coat: "tabby_brown", furLength: "short", breed: "EKH", sex: "Kätzin (kastriert)" }),
+        budget: normalizeBudget({ year: new Date().getFullYear(), annualLimit: 500, extraSpent: 0 }),
         insurance: normalizeInsurance({}),
         fgs: defaultFgs(),
         vax: { lastDate: "", intervalMonths: 12 },
@@ -2485,6 +2713,7 @@
       document.getElementById("wellbeing-badge").textContent = badgeText;
       document.getElementById("wellbeing-headline").textContent = headline;
       document.getElementById("wellbeing-reason").textContent = reason;
+      renderBudgetSection();
       renderWeightSection();
       renderCareSection();
       renderAppointmentsSection();
@@ -2635,6 +2864,7 @@
     function refreshAll() {
       renderCatSelector();
       renderProfileSection();
+      renderBudgetSection();
       renderInsuranceSection();
       renderFgsSection();
       renderCareSection();
